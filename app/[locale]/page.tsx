@@ -16,12 +16,18 @@ import { getHomeContent } from "@/lib/home-content";
 import { getAllSlugs } from "@/lib/case-studies-data";
 import {
   LANDING,
+  LANDING_FAQ,
   RDV_HREF,
   REALISATIONS_HOME,
+  REFONTE_FAQ,
   REFONTE_WP,
   SCAN_HREF,
 } from "@/lib/prestations-web";
 import type { Locale } from "@/i18n/routing";
+
+// Questions déjà déclarées, à l'identique, dans le schéma FAQPage d'une page
+// d'offre (/landing-evolutive, /refonte-wordpress).
+const FAQ_DES_PAGES_D_OFFRE = new Set([...LANDING_FAQ, ...REFONTE_FAQ].map((f) => f.question));
 
 // Home refaite le 2026-11-21 (ADR-047, demande d'Agathe) : elle ne reflète que
 // l'offre du Studio digital, deux points de départ, la Vitrine évolutive et la
@@ -106,11 +112,19 @@ export default async function Home({
           ],
         }}
       />
+      {/* Chaque réponse déclarée est mot pour mot celle que la page affiche
+          (même source, lib/home-content.ts). Une question que la FAQ d'une
+          page d'offre porte déjà, à l'identique, n'est pas déclarée une
+          seconde fois ici : elle reste visible sur la home, mais son schéma
+          FAQPage appartient à la page de l'offre (une intention, une seule
+          déclaration). */}
       <FAQJsonLd
-        questions={faq.items.map((f) => ({
-          question: f.question,
-          answer: f.answer,
-        }))}
+        questions={faq.items
+          .filter((f) => !FAQ_DES_PAGES_D_OFFRE.has(f.question))
+          .map((f) => ({
+            question: f.question,
+            answer: f.answer,
+          }))}
       />
 
       <main className="flex-1">

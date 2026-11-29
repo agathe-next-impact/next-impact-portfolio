@@ -13,7 +13,7 @@ import { PageHero } from "@/components/aspect/page-hero";
 import { AuroraGlow } from "@/components/visuals/aurora-glow";
 import { Reveal } from "@/components/ui/reveal";
 import { Metadata } from "next";
-import { generateArticleMetadata } from "@/lib/metadata";
+import { clipDescription, generateArticleMetadata } from "@/lib/metadata";
 import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/json-ld";
 import {
   formatDelai,
@@ -31,6 +31,19 @@ export const revalidate = 21600;
 // Les brouillons (statut ≠ publie) ne sont prévisualisables qu'en dev :
 // en production ils restent introuvables (404), hors sitemap et hors liste.
 const PREVIEW_DRAFTS = process.env.NODE_ENV === "development";
+
+/**
+ * Date de publication d'une fiche, pour les balises et le schéma Article.
+ * Connue seulement quand la fiche donne l'année ET le mois : la date est alors
+ * le premier jour du mois, en UTC (indépendante du fuseau de la machine de
+ * build). Sinon, aucune date n'est déclarée. Jusqu'au 2026-11-23, une fiche
+ * sans mois recevait la date du build : une date fausse, qui changeait à
+ * chaque régénération de la page.
+ */
+function publishedDateOf(caseStudy: CaseStudy): string | undefined {
+  const { year, month } = caseStudy.date;
+  return year && month ? new Date(Date.UTC(year, month - 1, 1)).toISOString() : undefined;
+}
 
 // meta données dynamiques pour la page d'étude de cas
 export async function generateMetadata(props: {
@@ -59,13 +72,13 @@ export async function generateMetadata(props: {
 
   return generateArticleMetadata({
     title: seoTitle,
-    description: caseStudy.description,
+    // Le chapô d'une fiche fait souvent plus de 200 caractères : la balise
+    // meta en garde les premières phrases entières (≤ 160 caractères), le
+    // texte de la page et le schéma Article gardent le chapô complet.
+    description: clipDescription(caseStudy.description),
     slug: caseStudy.slug,
     image: caseStudy.gallery.url || caseStudy.imageUrl,
-    publishedTime:
-      caseStudy.date.year && caseStudy.date.month
-        ? new Date(caseStudy.date.year, caseStudy.date.month - 1).toISOString()
-        : new Date().toISOString(),
+    publishedTime: publishedDateOf(caseStudy),
     tags: caseStudy.technologies,
     locale,
   });
@@ -131,18 +144,16 @@ export default async function CaseStudyPage({
   const monthsRaw = t.raw("months") as string[];
   const clientTypeLabel = t(`clientTypes.${caseStudy.clientType}`);
 
-  // Fil d'Ariane pour le SEO
+  // Fil d'Ariane pour le SEO. Le tiret cadratin d'un titre de fiche est
+  // normalisé dans les composants JSON-LD (charte § 3) ; le h1 n'est pas touché.
   const breadcrumbItems = [
     { name: t("breadcrumbHome"), url: "/" },
     { name: t("breadcrumbCaseStudies"), url: "/etudes-de-cas" },
     { name: caseStudy.title, url: `/etudes-de-cas/${caseStudy.slug}` },
   ];
 
-  // Date de publication pour JSON-LD
-  const publishedDate =
-    caseStudy.date.year && caseStudy.date.month
-      ? new Date(caseStudy.date.year, caseStudy.date.month - 1).toISOString()
-      : new Date().toISOString();
+  // Date de publication pour JSON-LD : absente quand le mois n'est pas connu.
+  const publishedDate = publishedDateOf(caseStudy);
 
   return (
     <>

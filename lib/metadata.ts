@@ -1,23 +1,18 @@
 import { Metadata } from "next";
 import { routing, PUBLISHED_LOCALES, type Locale } from "@/i18n/routing";
-// Nom et plancher des trois prestations : lus dans lib/trajectoires.ts (charte
-// v1.6, ADR-014), jamais réécrits ici. Module sans dépendance.
-import { TRAJECTOIRES, TRAJECTOIRE_ORDER, formatEuros } from "@/lib/trajectoires";
+// Montants formatés selon la charte (espace insécable) : lib/trajectoires.ts.
+// Module sans dépendance.
+import { formatEuros } from "@/lib/trajectoires";
 // Prix des deux offres de conseil : lus dans lib/visio-conseil.ts. Ce module
 // n'est importé que côté serveur (pages et JSON-LD) : rien ne part au client.
 import { OFFERS as CONSEIL_OFFERS } from "@/lib/visio-conseil";
 // Les deux prestations web (ADR-047) : noms, prix et délais lus dans leur source.
 import { EXTENSION_PRIX, LANDING, LANDING_PRIX, REFONTE_WP } from "@/lib/prestations-web";
+// Drapeau du suivi et maintenance : l'offre n'est nommée que s'il vaut true.
+import { MAINTENANCE_PRIX_VALIDES } from "@/lib/maintenance-offer";
 
 const conseilPrice = (id: string, locale: Locale): string =>
   CONSEIL_OFFERS.find((offer) => offer.id === id)!.tiers[0].price[locale];
-
-/** « Optimisation, Refonte ou Évolution » : les trois prestations, sous leur seul nom. */
-function prestationNames(locale: Locale): string {
-  const names = TRAJECTOIRE_ORDER.map((slug) => TRAJECTOIRES[slug].name[locale]);
-  const last = names.pop();
-  return `${names.join(", ")} ${locale === "en" ? "or" : "ou"} ${last}`;
-}
 
 const OG_LOCALES: Record<Locale, string> = {
   fr: "fr_FR",
@@ -76,7 +71,7 @@ function buildLocalizedPaths(
  * Titre : « A — B » devient « A : B » (« A · B » s'il y a déjà un deux-points).
  * Description : l'incise « — … — » devient une incise entre virgules.
  */
-function stripEmDash(text: string, kind: "title" | "description"): string {
+export function stripEmDash(text: string, kind: "title" | "description"): string {
   if (!text.includes("—")) return text;
   if (kind === "title") {
     const separator = text.includes(":") ? " · " : " : ";
@@ -86,31 +81,63 @@ function stripEmDash(text: string, kind: "title" | "description"): string {
 }
 
 /**
+ * Ramène un texte éditorial long (chapô d'étude de cas) à la longueur d'une
+ * meta description (≤ 160 caractères), sans rien réécrire : on garde les
+ * premières phrases entières qui tiennent ; si la première phrase est déjà
+ * trop longue, on coupe au dernier mot entier et on ajoute des points de
+ * suspension. Le texte complet reste affiché dans la page et déclaré dans son
+ * schéma Article.
+ */
+export function clipDescription(text: string, max = 160): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  // Fins de phrase : ponctuation forte suivie d'une espace et d'une majuscule
+  // (ou d'un guillemet ouvrant), pour ne pas couper sur « R.E.S.E.M.S. » ou « 98/100 ».
+  const ends = [...clean.matchAll(/[.!?](?=\s+[A-ZÀ-ÖØ-Þ«“"])/g)]
+    .map((m) => (m.index ?? 0) + 1)
+    .filter((end) => end <= max);
+  const lastEnd = ends[ends.length - 1];
+  if (lastEnd && lastEnd >= 60) return clean.slice(0, lastEnd);
+  const cut = clean.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:·]+$/, "")}…`;
+}
+
+/**
  * Configuration des métadonnées par défaut du site
  */
 export const siteConfig = {
   name: "Next Impact",
   title: "Next Impact",
-  // Description d'entité, reprise par les nœuds Organization, WebSite, Person
-  // et LocalBusiness du JSON-LD. Les trois prestations y portent leur seul nom
-  // (lib/trajectoires.ts) ; la veille technique et stratégique, qui distingue
-  // chaque offre, y est dite (ADR-014).
+  // Description d'entité, reprise par les nœuds Organization et WebSite du
+  // JSON-LD (toutes les pages) et par le manifeste. Depuis l'ADR-047
+  // (2026-11-21), elle dit ce que la home dit : un studio digital, deux
+  // prestations web, chacune à son prix lu dans lib/prestations-web.ts. Les
+  // offres d'amont et d'aval (audit + roadmap, suivi et maintenance, expert
+  // technique externalisé) y sont nommées sans prix : chacune a sa page. La
+  // veille technique et stratégique figure dans `serviceType` (json-ld.tsx).
+  // L'ancienne description (« Trois prestations, Optimisation, Refonte ou
+  // Évolution ») reprenait la présentation que la home et /solutions-web ont
+  // quittée.
   description:
-    "Refonte de site WordPress : rapide, moderne, sans tout reconstruire. " +
-    `Trois prestations, ${prestationNames("fr")} : prix affichés, délai annoncé, performance mesurée avant et après, veille technique et stratégique à chaque étape.`,
+    "Studio digital : création de site vitrine et refonte de site WordPress. " +
+    `${LANDING.nom} à ${LANDING_PRIX}, en ligne en ${LANDING.delaiSemaines} semaines, ou ${REFONTE_WP.nom} à partir de ${formatEuros(REFONTE_WP.priceValue, "fr")} HT : prix et délai écrits avant de commencer, vitesse mesurée, une interlocutrice unique. ` +
+    // Le suivi et maintenance n'est cité que si ses prix sont validés
+    // (MAINTENANCE_PRIX_VALIDES), comme partout où l'offre est nommée.
+    `En amont, l'audit + roadmap ; en aval, ${MAINTENANCE_PRIX_VALIDES ? "le suivi et maintenance et " : ""}l'expert technique externalisé.`,
   url: "https://www.next-impact.digital",
   ogImage: "/img/desktop-screen-next-impact.png",
   defaultImage: {
     url: "/img/desktop-screen-next-impact.png",
     width: 1200,
     height: 630,
-    alt: "Next Impact · Refonte de site WordPress",
+    alt: "Next Impact · Studio digital : création de site vitrine et refonte WordPress",
   },
   creator: "Agathe Karinthi-Martin",
   // Mots-clés communs à toutes les pages : alignés sur le catalogue (charte
   // v1.6). Les anciens termes « IA coding », « No-code », « SaaS », « PWA »,
   // « Application mobile »… décrivaient un positionnement abandonné.
   keywords: [
+    "Création site vitrine",
     "Refonte site WordPress",
     "WordPress headless",
     "Maintenance WordPress",
@@ -281,17 +308,24 @@ type LocalizedMeta = {
 // la requête de MARQUE et d'ensemble (« studio digital », « création ou
 // refonte de site ») ; /solutions-web l'arbitrage, /landing-evolutive la
 // vitrine d'une page, /refonte-wordpress l'offre de refonte et son prix.
-// Le titre s'ouvre donc sur le h1 de la home, « Studio digital » : l'ancien
-// (« Vitrine évolutive ou refonte WordPress, prix écrits · Next Impact ») ne
-// le portait pas et doublait presque mot pour mot celui de /solutions-web
-// (« Landing page ou refonte WordPress : deux prestations, prix écrits »).
-// « Prix et délai écrits » reste dans la description.
+// Le titre s'ouvre sur « Studio digital », le nom de l'entrée du menu et de
+// l'entité (« L'essentiel » : « Next Impact est un studio digital »). Il n'est
+// plus le h1 : celui-ci est devenu « Un site vitrine qui évolue avec vous »,
+// sous-titre « Création & Refonte », le 2026-11-22 (ADR-047, troisième
+// complément, qui note que la balise title n'est pas modifiée). Le titre reste
+// cohérent avec ce h1 : « vitrine évolutive » et « refonte WordPress » sont les
+// deux prestations que le héros chiffre. La description suit la ligne de prix
+// du héros et les premières lignes de « L'essentiel » ; elle ne s'appuie sur
+// aucun chapô (retiré des héros le 2026-11-22). L'ancien titre
+// (« Vitrine évolutive ou refonte WordPress, prix écrits · Next Impact »)
+// doublait presque mot pour mot celui de /solutions-web.
 const HOME_FR: LocalizedMeta = {
   title: "Studio digital : vitrine évolutive ou refonte WordPress · Next Impact",
   description: `Lancer un projet ou refondre un site WordPress : ${LANDING.nom.toLowerCase()} à ${LANDING_PRIX}, en ligne en ${LANDING.delaiSemaines} semaines, ou refonte dès ${formatEuros(REFONTE_WP.priceValue, "fr")} HT. Prix et délai écrits.`,
   keywords: [
     "studio digital",
     "création de site vitrine",
+    "site vitrine évolutif",
     "refonte de site WordPress",
     "site web prix fixe",
     "développeuse web freelance",
@@ -416,32 +450,47 @@ const CONTACT_BY_LOCALE: Record<Locale, LocalizedMeta> = {
   },
 };
 
+// /etudes-de-cas : la liste se range depuis le 2026-11-21 par offre vendue
+// (ADR-047, DIRECTIVES-ETUDES-DE-CAS.md § 4). Trois onglets sont affichés,
+// dans l'ordre de ONGLET_ORDER (lib/case-studies-data.ts) : Vitrine évolutive,
+// Refonte, App web et mobile ; l'onglet Automatisations est retiré de la liste
+// (ses fiches restent en ligne). La description nomme ces trois onglets, à la
+// place de l'ancienne taxonomie (« sites WordPress, sites Headless,
+// plateformes métier et outils terrain »). Le héros n'a plus de chapô : elle
+// ne s'appuie que sur les onglets et sur le gabarit des fiches (arbitrage,
+// chemin de décision, résultats). Si un onglet revient dans ONGLET_ORDER,
+// l'ajouter ici.
 const CASE_STUDIES_BY_LOCALE: Record<Locale, LocalizedMeta> = {
   fr: {
     title: "Études de cas : des projets livrés, des choix expliqués",
     description:
-      "Sites WordPress, sites Headless, plateformes métier et outils terrain : chaque étude de cas explique la décision (techno, budget, délai) et les résultats mesurés.",
+      "Vitrines évolutives, refontes WordPress, apps web et mobiles : chaque étude de cas explique la décision prise (techno, budget, délai) et les résultats mesurés.",
     keywords: [
       "études de cas site web",
-      "portfolio site web",
-      "réalisations Next.js",
+      "étude de cas refonte WordPress",
+      "exemples de site vitrine",
+      "réalisations web app",
       "choix techno projet web",
-      "refonte WordPress résultats",
     ],
   },
   en: {
     title: "Case studies: projects delivered, choices explained",
     description:
-      "WordPress sites, Headless sites, business platforms and field tools: each case study explains the decision (tech, budget, timeline) and the measured results.",
+      "Evolving showcase sites, WordPress redesigns, web and mobile apps: each case study explains the decision made (tech, budget, timeline) and the measured results.",
     keywords: [
       "website case studies",
-      "website portfolio",
-      "Next.js work",
+      "WordPress redesign case study",
+      "showcase website examples",
+      "web app work",
       "web project tech choice",
-      "WordPress redesign results",
     ],
   },
 };
+
+/** Titre et description de /etudes-de-cas, pour la page et son schéma CollectionPage. */
+export function caseStudiesMeta(locale: Locale = routing.defaultLocale): LocalizedMeta {
+  return CASE_STUDIES_BY_LOCALE[locale];
+}
 
 const DOCUMENTATION_BY_LOCALE: Record<Locale, LocalizedMeta> = {
   fr: {
@@ -532,7 +581,11 @@ export const pageMetadata = {
       description: m.description,
       path: "/etudes-de-cas",
       keywords: m.keywords,
-      image: "/img/desktop-screen-next-event.jpg",
+      // Pas d'image fixe : la carte de partage est générée depuis le titre et
+      // la description. L'ancienne (/img/desktop-screen-next-event.jpg) était
+      // la capture d'une DÉMO, structure fictive : elle ne représente pas les
+      // réalisations client de la liste (DIRECTIVES-ETUDES-DE-CAS.md).
+      eyebrow: locale === "en" ? "Case studies" : "Études de cas",
       locale,
     });
   },
@@ -575,7 +628,8 @@ export function generateArticleMetadata(options: {
   description: string;
   slug: string;
   image?: string;
-  publishedTime: string;
+  /** Omis quand la date de publication n'est pas connue : aucune date n'est alors déclarée. */
+  publishedTime?: string;
   modifiedTime?: string;
   authors?: string[];
   tags?: string[];

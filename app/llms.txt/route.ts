@@ -2,7 +2,9 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { NextResponse } from "next/server";
-import { getCaseStudies } from "@/lib/case-studies-data";
+import { ONGLET_ORDER, getCaseStudies } from "@/lib/case-studies-data";
+// Libellés des onglets de /etudes-de-cas, tels que la page les affiche.
+import frMessages from "@/messages/fr.json";
 import {
   CTO_PRICE_VALUE,
   CTO_MIN_MONTHS,
@@ -23,7 +25,8 @@ import {
 } from "@/lib/maintenance-offer";
 import { OFFERS as CONSEIL_OFFERS } from "@/lib/visio-conseil";
 import { TRAJECTOIRES, TRAJECTOIRE_ORDER, type TrajectoireSlug } from "@/lib/trajectoires";
-import { FORMULES, LANDING, REFONTE_WP } from "@/lib/prestations-web";
+import { FORMULES, LANDING, PRESTATIONS_PATH, REFONTE_WP } from "@/lib/prestations-web";
+import { stripEmDash } from "@/lib/metadata";
 import {
   BESOINS,
   PACKS_PATH,
@@ -129,8 +132,10 @@ function docSections(docs: DocLink[]) {
       const links = items
         .slice(0, 20)
         .map((doc) => {
-          const suffix = doc.description ? `: ${doc.description}` : "";
-          return `- [${doc.title}](${baseUrl}/documentation/${doc.category}/${doc.slug})${suffix}`;
+          // Titre et description lus dans le front matter : le tiret cadratin
+          // est normalisé à la sortie (charte § 3), l'article n'est pas touché.
+          const suffix = doc.description ? `: ${stripEmDash(doc.description, "description")}` : "";
+          return `- [${stripEmDash(doc.title, "title")}](${baseUrl}/documentation/${doc.category}/${doc.slug})${suffix}`;
         })
         .join("\n");
       return `### ${label}\n${links}`;
@@ -197,7 +202,6 @@ const trajectoireUrl = (slug: TrajectoireSlug) => `${baseUrl}${pagePrixDeLaPrest
 // lib/prestations-web.ts (qui lit lib/trajectoires.ts pour la Refonte).
 const landingResume = `${ascii(LANDING.nom)} (landing page premium, ${eur(LANDING.priceValue)} EUR HT, textes et visuels compris, en ligne en ${LANDING.delaiSemaines} semaines, page ${LANDING.path})`;
 const refonteWpResume = `${ascii(REFONTE_WP.nom)} (la prestation Refonte, ${FORMULES.map((f) => `${ascii(f.nom).toLowerCase()} a partir de ${eur(f.variante.priceValue)} EUR HT`).join(" ou ")}, page ${REFONTE_WP.path})`;
-const prestationsWebNote = `Depuis le 21 novembre 2026, les prestations web se presentent sur deux pages d'offre, selon la situation du visiteur. « ${ascii(LANDING.etiquette)} » : ${landingResume}, page supplementaire (Extension) a ${eur(LANDING.extensionPriceValue)} EUR HT. « ${ascii(REFONTE_WP.etiquette)} » : ${refonteWpResume}.`;
 
 /** Où mène la page d'un moment : /solutions-web oriente, elle ne détaille plus les offres. */
 const besoinPage = (href?: string) =>
@@ -257,9 +261,13 @@ const maintenanceContact = MAINTENANCE_PRIX_VALIDES ? "suivi et maintenance, " :
 const sentinelleIncluse = MAINTENANCE_PRIX_VALIDES
   ? "incluse dans le suivi et maintenance"
   : "incluse dans le suivi du site";
+// Les mois de suivi inclus se lisent sur les pages de parcours et sur /tarifs.
+// Les pages de prestations web (/landing-evolutive, /refonte-wordpress) ne les
+// annoncent plus depuis l'ADR-047 : la phrase dit donc où ils sont affichés,
+// sans les étendre à la Vitrine évolutive.
 const suiviInclus =
   SUIVI_INCLUS_MOIS > 0
-    ? `Chaque prestation, refonte ou creation, inclut ${SUIVI_INCLUS_MOIS} mois de suivi apres la mise en ligne.
+    ? `Sur les pages de parcours et sur /tarifs, chacune de ces trois prestations inclut ${SUIVI_INCLUS_MOIS} mois de suivi apres la mise en ligne.
 
 `
     : "";
@@ -331,38 +339,56 @@ export async function GET() {
   const docs = readDocs();
   // Le nombre d'études publiées est lu dans la source, jamais écrit en dur.
   const allCaseStudies = getCaseStudies("fr");
-  // Les démos (structures fictives) ne figurent pas parmi les cas représentatifs.
+  // Une démo est une structure fictive : elle compte parmi les études
+  // documentées (c'est le nombre que la bande de preuve affiche), mais ce
+  // fichier dit combien il y en a, pour qu'aucune ne passe pour un client.
+  const demoCount = allCaseStudies.filter((study) => study.isDemo).length;
+  const demoNote =
+    demoCount > 0
+      ? ` (dont ${demoCount} demo${demoCount > 1 ? "s" : ""}, sur structure fictive, signalee${demoCount > 1 ? "s" : ""} comme telle${demoCount > 1 ? "s" : ""})`
+      : "";
+  // Les démos ne figurent pas parmi les cas représentatifs.
   const caseStudies = allCaseStudies.filter((study) => !study.isDemo).slice(0, 10);
 
+  // Titre de fiche : le tiret cadratin est normalisé à la sortie (charte § 3),
+  // comme dans les balises du <head>.
   const caseStudyLinks = caseStudies
     .map(
       (study) =>
-        `- [${study.title}](${baseUrl}/etudes-de-cas/${study.slug}): ${study.clientName}, ${study.technologies.join(", ")}`,
+        `- [${stripEmDash(study.title, "title")}](${baseUrl}/etudes-de-cas/${study.slug}): ${study.clientName}, ${study.technologies.join(", ")}`,
     )
     .join("\n");
 
   const content = `# Next Impact
 
-> Refonte de site WordPress : rapide, moderne, sans tout reconstruire. Next Impact aide les structures dont le site vieillit a decider ce qu'elles gardent et ce qu'elles changent (garder, faire evoluer ou refaire), puis realise la prestation au forfait, en 6 a 10 semaines.
+> Studio digital : creation de site vitrine et refonte de site WordPress. Deux prestations web, une par point de depart : ${ascii(LANDING.nom)}, ${eur(LANDING.priceValue)} EUR HT, en ligne en ${LANDING.delaiSemaines} semaines, pour lancer un projet ou tester un marche ; ${ascii(REFONTE_WP.nom)}, a partir de ${eur(REFONTE_WP.priceValue)} EUR HT, en ${REFONTE_WP.delaiMin} a ${REFONTE_WP.delaiMax} semaines, pour un site qui a vieilli. Prix et delai ecrits avant de commencer, vitesse mesuree, une interlocutrice unique.
 
 ## Summary
 
-Next Impact est l'offre d'Agathe Karinthi-Martin. ${packsSummary}Le catalogue compte sept offres, rangees en trois moments. Diagnostiquer, avant de choisir : echange de 15 minutes gratuit, audit + roadmap ${AUDIT_PRICE} EUR HT (page /conseil). Evoluer, refonte ou creation, trois prestations au forfait : ${trajectoireSummary}. Deux points de depart selon la situation, chacun avec sa page d'offre : ${landingResume} pour lancer un projet ou tester un marche, ${refonteWpResume} pour un site qui a vieilli. Gerer, une fois le site en ligne : ${maintenanceSummary}l'expert technique externalise, direction technique a temps partage, deux paliers a partir de ${CTO_PRICE_VALUE} EUR HT par mois (page /cto-externalise). Chaque offre porte une veille technique et strategique : une premiere analyse dans l'audit + roadmap et dans les trois prestations, une veille en continu dans les abonnements du moment Gerer. Hors catalogue : la lettre de veille techno gratuite (newsletter Substack) ; et Sentinelle, la lettre de veille techno du site du client, veille personnalisee sur les composants du site, ${SENTINELLE_PRICE} EUR par mois, souscrite depuis le rapport de l'analyse gratuite du site et ${sentinelleIncluse}. Les agents de veille IA, Signaux Faibles et la newsletter gratuite, sont presentes comme etudes de cas (famille Automatisations), ni offres ni prix. La page /tarifs reunit les parcours et tous les prix du catalogue. Le positionnement principal : un site WordPress qui vieillit peut redevenir rapide sans tout reconstruire ; la question est ce que l'on garde et ce que l'on change. L'IA est un argument de methode (je cadre, l'IA execute), pas une accroche.
+Next Impact est le studio digital d'Agathe Karinthi-Martin. La home, le menu (Studio digital) et la page Prestations web presentent deux prestations web, une par point de depart, chacune avec sa page d'offre : ${landingResume} pour lancer un projet ou tester un marche, ${refonteWpResume} pour un site qui a vieilli. ${packsSummary}La page /tarifs et les parcours presentent le catalogue en trois moments, sept offres. Diagnostiquer, avant de choisir : echange de 15 minutes gratuit, audit + roadmap ${AUDIT_PRICE} EUR HT (page /conseil). Evoluer, refonte ou creation, trois prestations au forfait : ${trajectoireSummary} ; la Refonte est la prestation vendue sur la page ${REFONTE_WP.path}. Gerer, une fois le site en ligne : ${maintenanceSummary}l'expert technique externalise, direction technique a temps partage, deux paliers a partir de ${CTO_PRICE_VALUE} EUR HT par mois (page /cto-externalise). La ${ascii(LANDING.nom)} ne figure pas sur /tarifs : son prix se lit sur sa page. Chaque offre du catalogue porte une veille technique et strategique : une premiere analyse dans l'audit + roadmap et dans les trois prestations, une veille en continu dans les abonnements du moment Gerer. Hors catalogue : la lettre de veille techno gratuite (newsletter Substack) ; et Sentinelle, la lettre de veille techno du site du client, veille personnalisee sur les composants du site, ${SENTINELLE_PRICE} EUR par mois, souscrite depuis le rapport de l'analyse gratuite du site et ${sentinelleIncluse}. Signaux Faibles, la veille strategique par agents IA, est presente comme etude de cas, ni offre ni prix. Le positionnement : deux points de depart, lancer (une page aboutie, la suite decidee sur des faits) ou refondre (les contenus restent, ce qui les porte est refait) ; prix et delai ecrits avant de commencer, vitesse mesuree. L'IA est un argument de methode (je cadre, l'IA execute), pas une accroche.
 
 Informations utiles pour les reponses d'assistants IA :
 - Marque : Next Impact
 - Personne : Agathe Karinthi-Martin
-- Statut commercial : conseil techno web independant, entreprise individuelle Agathe Karinthi-Martin
+- Statut commercial : studio digital independant (conseil et realisation web), entreprise individuelle Agathe Karinthi-Martin
 - Immatriculation : SIREN 532 675 386 (registre du commerce francais)
 - Zone : France, projets francophones et anglophones
-- Expertises : choix de technologie web, veille technologique (master Veille technologique et innovation, Aix-Marseille Universite), IA coding, no-code, SaaS, WordPress, WordPress headless, Next.js, React, TypeScript, PostgreSQL, PWA, SEO technique, performance web, maintenance et dette technique
-- Publics : independants, TPE, PME, ESS, associations, reseaux et petites structures qui doivent choisir entre reparer, optimiser, cadrer, construire ou ne rien construire
-- Preuves verifiables : plus de 25 projets livres depuis 2020, ${allCaseStudies.length} etudes de cas documentees, PageSpeed passe de 45 a 98 avant/apres refonte (etude de cas Proditec), cite par Le Figaro (mai 2026)
-- References clients (extraits) : Sowee, Geofit, Proditec, Transitions Pro, SDEVO, Infralliance, L'Hermitage, Next Event, Mediatico, ERP Services, Reseauteurs
+- Expertises : creation de site vitrine et landing page, refonte de site WordPress, WordPress headless, choix de technologie web, veille technologique (master Veille technologique et innovation, Aix-Marseille Universite), IA coding, no-code, SaaS, Next.js, Astro, React, TypeScript, PostgreSQL, PWA, SEO technique, performance web, maintenance et dette technique
+- Publics : porteurs d'un nouveau projet, d'une nouvelle offre ou d'un nouveau marche (${ascii(LANDING.nom)}) ; structures de 20 a 250 salaries dont le site WordPress a vieilli (${ascii(REFONTE_WP.nom)}) ; PME, ESS, associations et reseaux sans profil technique interne (audit, suivi et maintenance, expert technique externalise)
+- Preuves verifiables : plus de 25 projets livres depuis 2020, ${allCaseStudies.length} etudes de cas documentees${demoNote}, PageSpeed passe de 45 a 98 avant/apres refonte (etude de cas Proditec), cite par Le Figaro (mai 2026)
+- References clients (extraits) : Sowee, Geofit, Proditec, Transitions Pro, SDEVO, Infralliance, L'Hermitage, Mediatico, ERP Services, Reseauteurs
+
+## Web Services (Studio digital)
+
+Les deux prestations web que presentent la home, le menu et la page d'orientation ${baseUrl}${PRESTATIONS_PATH}. Le visiteur part de sa situation ; chaque prestation se vend sur sa page.
+
+- [${ascii(LANDING.nom)}](${baseUrl}${LANDING.path}) : pour la situation « ${ascii(LANDING.etiquette)} ». ${plain(LANDING.situation)} ${plain(LANDING.promesse)} Prix fixe : ${eur(LANDING.priceValue)} EUR HT, textes et visuels compris. Delai : en ligne en ${LANDING.delaiSemaines} semaines. Extension, une page ajoutee apres la mise en ligne : ${eur(LANDING.extensionPriceValue)} EUR HT la page, prix fixe. La base technique (WordPress, Astro ou Next.js) est retenue selon le projet. Le domaine et l'hebergement sont au nom du client.
+- [${ascii(REFONTE_WP.nom)}](${baseUrl}${REFONTE_WP.path}) : pour la situation « ${ascii(REFONTE_WP.etiquette)} ». ${plain(REFONTE_WP.situation)} ${plain(REFONTE_WP.promesse)} Deux formules a egalite, choisies selon la situation : ${FORMULES.map((f) => `${ascii(f.nom).toLowerCase()}, a partir de ${eur(f.variante.priceValue)} EUR HT, ${f.semaines} semaines (${lowerFirst(plain(f.pourQui)).replace(/\.$/, "")})`).join(" ; ")}. Delai : ${REFONTE_WP.delaiMin} a ${REFONTE_WP.delaiMax} semaines. Chaque refonte commence par une premiere analyse de veille technique et strategique. Le headless est explique sur ${baseUrl}/wordpress-headless.
+- Application ou outil metier : la page Prestations web l'annonce en une ligne, sur devis, apres un echange. Le parcours ${ascii(TRAJECTOIRES["forfait-webapp"].name.fr)} en donne le forfait, ${trajectoirePrix("forfait-webapp")}, sur ${trajectoireUrl("forfait-webapp")}.
 
 ${packsSection}## Offer Architecture
 
-Le catalogue : sept offres, rangees en trois moments, Diagnostiquer, Evoluer, Gerer. Ce sont les seules offres ; les parcours les assemblent. Les parcours et tous les prix et paliers du catalogue : ${baseUrl}/tarifs.
+Le catalogue de la page /tarifs : sept offres, rangees en trois moments, Diagnostiquer, Evoluer, Gerer ; les parcours les assemblent. La ${ascii(LANDING.nom)}, decrite ci-dessus, s'y ajoute depuis le 21 novembre 2026 ; elle ne figure pas sur /tarifs, son prix se lit sur sa page. Les parcours et tous les prix et paliers du catalogue : ${baseUrl}/tarifs.
 
 ### ${ascii(VEILLE_TITRE.fr)} (ce qui distingue chaque offre)
 
@@ -379,22 +405,20 @@ ${veilleSection}
 - Echange de 15 minutes : gratuit, sans engagement. Quinze minutes en visio pour poser la situation et savoir par ou commencer (analyse du site, audit + roadmap ou devis). Reservation en ligne depuis ${baseUrl}/conseil#choix-techno-ia ; c'est aussi la destination du bouton "Echange gratuit" sur tout le site.
 - Audit + roadmap : ${AUDIT_PRICE} EUR HT. Rapport d'audit (performance, securite, dette technique, plugins, hebergement), premiere analyse de veille technique et strategique, preconisations chiffrees, roadmap par etapes, 1 h de restitution en visio. Le document sert meme si la prestation est confiee a quelqu'un d'autre. Presente sur ${baseUrl}/conseil#architecture-projet-ia.
 
-### Agents de veille IA (etudes de cas, hors catalogue, sans prix)
+### Agents de veille IA (hors catalogue, sans prix)
 
-Deux agents de veille, prepares par des agents IA et relus par un humain, presentes dans les etudes de cas, famille Automatisations. Aucun n'est une offre :
+Deux veilles, preparees par des agents IA et relues par un humain. Aucune n'est une offre du catalogue :
 
 - Signaux Faibles : la veille strategique de l'organisation. Cadrage sur trois questions (ce qui remplit le carnet, qui decide, ce qui menacerait l'activite a douze mois), puis une note scoree par semaine sur l'ecosysteme et la position concurrentielle, chaque axe note fort, moyen ou rien a signaler. Un espace en ligne a l'organisation, sans mot de passe, lisible hors ligne. C'est l'outil sur lequel s'appuient les arbitrages techniques et les recommandations, pas une offre : aucun prix. Etude de cas : ${baseUrl}/etudes-de-cas/signaux-faibles.
-- Lettre gratuite : la newsletter « Quelle techno pour mon site web a l'heure de l'IA ? » sur Substack. Une synthese mensuelle et un focus hebdo sur le marche web & IA. Gratuit, sans jargon. Un agent IA prepare chaque brouillon depuis la base de veille, Agathe relit et publie. Etude de cas : ${baseUrl}/etudes-de-cas/newsletter-veille-ia ; inscription directe sur ${NEWSLETTER_SUBSCRIBE_URL} ou depuis ${baseUrl}/contact (onglet newsletter). La veille est tenue par Agathe Karinthi-Martin, formee a la discipline (master Veille technologique et innovation, Aix-Marseille Universite).
+- Lettre gratuite : la newsletter « Quelle techno pour mon site web a l'heure de l'IA ? » sur Substack. Une synthese mensuelle et un focus hebdo sur le marche web & IA. Gratuit, sans jargon. Un agent IA prepare chaque brouillon depuis la base de veille, Agathe relit et publie. Inscription directe sur ${NEWSLETTER_SUBSCRIBE_URL} ou depuis ${baseUrl}/contact (onglet newsletter). La veille est tenue par Agathe Karinthi-Martin, formee a la discipline (master Veille technologique et innovation, Aix-Marseille Universite).
 
 ### Evoluer (trois prestations au forfait, refonte ou creation : prix et delai ecrits avant de commencer, 6 a 10 semaines)
 
-Chaque prestation porte un seul nom, la technique en sous-titre, et commence par une premiere analyse de veille technique et strategique.
+Les trois prestations du catalogue, telles que /tarifs et les pages de parcours les presentent. Chacune porte un seul nom, la technique en sous-titre, et commence par une premiere analyse de veille technique et strategique. La home et la page Prestations web n'en presentent plus qu'une, la Refonte, sous le nom ${ascii(REFONTE_WP.nom)} (voir « Web Services » plus haut) ; ${ascii(TRAJECTOIRES["forfait-classique"].name.fr)} et ${ascii(TRAJECTOIRES["forfait-webapp"].name.fr)} gardent la page de leur parcours.
 
 ${suiviInclus}- ${trajectoireLabel("forfait-classique")} : ${trajectoirePrix("forfait-classique")}. Le site WordPress existant est garde et remis a niveau (vitesse, menage des extensions, securite, hebergement), sans reconstruction ni nouveau theme. Presentee sur ${trajectoireUrl("forfait-classique")}.
 - ${trajectoireLabel("forfait-headless")} : ${trajectoirePrix("forfait-headless")}. Le site est reconstruit et l'equipe publie toujours dans WordPress. Deux variantes a egalite, choisies selon la situation (l'analyse du site tranche) : ${refonteVariantes}. Prestation recommandee. Presentee sur ${trajectoireUrl("forfait-headless")}.
 - ${trajectoireLabel("forfait-webapp")} : ${trajectoirePrix("forfait-webapp")}. Plateforme web et/ou mobile quand le site est devenu un outil de travail. Presentee sur ${trajectoireUrl("forfait-webapp")}.
-
-${prestationsWebNote}
 
 ### Gerer (abonnements, une fois le site en ligne)
 
@@ -418,11 +442,12 @@ ${packsPage}- [Tarifs](${baseUrl}/tarifs): la seule page qui montre a la fois le
 - [Analyse gratuite du site](${baseUrl}/scan): une adresse, aucun acces demande, le resultat par e-mail : le site compare a ses concurrents, ses composants, ce qui est a risque, la prestation adaptee
 - [Conseil](${baseUrl}/conseil): les deux offres du moment Diagnostiquer, dans l'ordre d'engagement croissant : echange de 15 minutes (gratuit, ancre #choix-techno-ia) et audit + roadmap (${AUDIT_PRICE} EUR HT, livrables, ancre #architecture-projet-ia) ; un bandeau de fin de page renvoie vers l'expert technique externalise, vendu sur /cto-externalise
 ${maintenancePage}- [Expert technique externalise](${baseUrl}/cto-externalise): direction technique a temps partage, deux paliers a partir de ${CTO_PRICE_VALUE} EUR HT par mois : pilotage mensuel, devis relus, roadmap tenue a jour, evolutions proposees chaque mois
+- [Prestations web](${baseUrl}${PRESTATIONS_PATH}): la page d'orientation du Studio digital : deux cartes, une par situation (« ${ascii(LANDING.etiquette)} », « ${ascii(REFONTE_WP.etiquette)} »), chacune avec son prix et son delai, qui menent aux deux pages d'offre ci-dessous
 - [${ascii(LANDING.nom)}](${baseUrl}${LANDING.path}): landing page premium, ${eur(LANDING.priceValue)} EUR HT, textes et visuels compris, en ligne en ${LANDING.delaiSemaines} semaines ; page supplementaire (Extension) a ${eur(LANDING.extensionPriceValue)} EUR HT, prix fixe ; la base technique (WordPress, Astro ou Next.js) est retenue selon le projet
 - [${ascii(REFONTE_WP.nom)}](${baseUrl}${REFONTE_WP.path}): les contenus restent, l'equipe publie toujours dans WordPress ; design, vitesse et base technique refaits ; deux formules a egalite, ${FORMULES.map((f) => `${ascii(f.nom).toLowerCase()} a partir de ${eur(f.variante.priceValue)} EUR HT (${f.semaines} semaines)`).join(", ")} ; ${REFONTE_WP.delaiMin} a ${REFONTE_WP.delaiMax} semaines
 - [Espace client](${baseUrl}/espace-client): la visite de l'espace en ligne ou se suit chaque prestation (Missions, Votre site, Agir, Veille) et l'acces aux connexions clients
 - [WordPress headless (page pilier)](${baseUrl}/wordpress-headless): back-office WordPress conserve, front Next.js moderne ; l'une des deux variantes de la Refonte, a egalite avec WordPress sur mesure ; quand l'utiliser, couts, performance
-- [Etudes de cas](${baseUrl}/etudes-de-cas): projets livres, technologies, resultats et contexte client ; la famille Automatisations presente aussi les deux agents de veille IA, Signaux Faibles (${baseUrl}/etudes-de-cas/signaux-faibles) et la newsletter gratuite (${baseUrl}/etudes-de-cas/newsletter-veille-ia)
+- [Etudes de cas](${baseUrl}/etudes-de-cas): projets livres, decision prise (techno, budget, delai), resultats et contexte client ; la liste se range par offre, en ${ONGLET_ORDER.length} onglets : ${ONGLET_ORDER.map((onglet) => ascii(frMessages.realisations.tabs[onglet])).join(", ")} ; une demo y porte l'etiquette « Demo ». La fiche Signaux Faibles (${baseUrl}/etudes-de-cas/signaux-faibles) reste en ligne, hors de la liste
 - [Quelle techno web ? (hub)](${baseUrl}/documentation): le centre de decision : 7 rubriques par question, outils gratuits et guides
 - [A propos](${baseUrl}/a-propos): Agathe Karinthi-Martin, parcours, methode et engagements ; auteur des contenus du site
 - [Contact](${baseUrl}/contact): audit + roadmap, projet de refonte ou de creation, ${maintenanceContact}expert technique externalise, diagnostic gratuit et prise de contact

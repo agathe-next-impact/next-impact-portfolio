@@ -72,7 +72,9 @@ export default async function PacksPage({
         locale={locale}
         items={[
           { name: "Accueil", url: "/" },
-          { name: "Packs", url: PACKS_PATH },
+          // Le mot « pack » ne s'affiche plus (ADR-022) : le fil d'Ariane
+          // nomme la page comme son titre et comme llms.txt.
+          { name: "Offres par situation", url: PACKS_PATH },
         ]}
       />
       {/* La liste des six pages de pack, dans l'ordre affiché. Contenu en

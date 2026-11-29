@@ -330,7 +330,9 @@ export default async function PackPage({
         locale={locale}
         items={[
           { name: "Accueil", url: "/" },
-          { name: "Packs", url: PACKS_PATH },
+          // Le mot « pack » ne s'affiche plus (ADR-022) : même libellé que le
+          // fil d'Ariane de /packs, le titre de la page index.
+          { name: "Offres par situation", url: PACKS_PATH },
           { name: packNom(situation, "fr"), url: packHref(situation.slug) },
         ]}
       />

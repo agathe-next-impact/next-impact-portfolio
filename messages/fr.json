@@ -60,7 +60,7 @@
     "usefulLinks": "Liens utiles",
     "legalNotice": "Mentions légales",
     "privacy": "Confidentialité",
-    "updated": "Mis à jour : septembre 2026",
+    "updated": "Mis à jour : novembre 2026",
     "about": "À propos",
     "services": "Prestations web",
     "landingEvolutive": "Vitrine évolutive",
@@ -292,8 +292,8 @@
   "caseStudiesPage": {
     "breadcrumbHome": "Accueil",
     "breadcrumbCaseStudies": "Études de cas",
-    "collectionName": "Études de cas : décisions techno et réalisations",
-    "collectionDescription": "Découvrez des projets où la techno a été choisie selon le besoin : WordPress, Headless, PWA, outil métier ou solution légère."
+    "collectionName": "Études de cas : des projets livrés, des choix expliqués",
+    "collectionDescription": "Vitrines évolutives, refontes WordPress, apps web et mobiles : chaque étude de cas explique la décision prise (techno, budget, délai) et les résultats mesurés."
   },
   "caseStudyDetail": {
     "metaNotFoundTitle": "Étude de cas introuvable",
@@ -440,7 +440,7 @@
   },
   "aboutPage": {
     "metaTitle": "Agathe Karinthi-Martin : 20 ans de web, conseil et refonte",
-    "metaDescription": "Technique, business, marketing, design : 20 ans de pratique du web pour aider les structures de 20 à 250 salariés à choisir la bonne techno.",
+    "metaDescription": "Agathe Karinthi-Martin, fondatrice de Next Impact : 20 ans d'expérience digitale, dont 15 ans côté édition. Technique, business, marketing, design.",
     "breadcrumbHome": "Accueil",
     "breadcrumbAbout": "À propos",
     "hero": {

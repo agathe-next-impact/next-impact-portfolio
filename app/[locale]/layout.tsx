@@ -14,40 +14,31 @@ import { FloatingContact } from '@/components/floating-contact'
 import { ThemeProvider } from '@/components/theme-provider'
 import { MotionProvider } from '@/components/motion-provider'
 import { routing, ENGLISH_PUBLISHED } from '@/i18n/routing'
-import { TRAJECTOIRES, TRAJECTOIRE_ORDER, type Lang } from '@/lib/trajectoires'
+import { homeMeta, siteConfig } from '@/lib/metadata'
 
 const SITE_URL = 'https://www.next-impact.digital'
-
-// « Optimisation, Refonte ou Évolution » : les trois prestations sous leur seul
-// nom, lu dans lib/trajectoires.ts (charte v1.6, ADR-014).
-function prestationNames(lang: Lang): string {
-  const names = TRAJECTOIRE_ORDER.map((slug) => TRAJECTOIRES[slug].name[lang])
-  const last = names.pop()
-  return `${names.join(', ')} ${lang === 'en' ? 'or' : 'ou'} ${last}`
-}
 
 // Valeurs par défaut (fallback) du site, déclinées par locale.
 // Chaque page surcharge ces métadonnées via generatePageMetadata ;
 // ce bloc sert de repli cohérent pour toute page qui ne le ferait pas.
-const LAYOUT_META = {
-  fr: {
-    title: 'Next Impact · Refonte de site WordPress',
-    description:
-      'Votre site WordPress vieillit mal ? Remise à niveau, refonte sur mesure ou headless, web app : au forfait, en 6 à 10 semaines. Prix affichés, performance mesurée.',
-    ogTitle: 'Next Impact · Refonte de site WordPress',
-    ogDescription: `Rapide et moderne, sans tout reconstruire. Trois prestations : ${prestationNames('fr')}. Prix et délai annoncés, performance mesurée avant et après.`,
-    ogLocale: 'fr_FR',
-    altOgLocale: 'en_US',
-  },
-  en: {
-    title: 'Next Impact · WordPress site redesign',
-    description:
-      'Is your WordPress site aging badly? Upgrade, custom or headless redesign, web app: fixed price, in 6 to 10 weeks. Displayed prices, measured performance.',
-    ogTitle: 'Next Impact · WordPress site redesign',
-    ogDescription: `Fast and modern, without rebuilding everything. Three services: ${prestationNames('en')}. Price and timeline announced, performance measured before and after.`,
-    ogLocale: 'en_US',
-    altOgLocale: 'fr_FR',
-  },
+//
+// Le repli dit ce que la home dit (ADR-047, 2026-11-21) : titre et description
+// lus dans lib/metadata.ts (`homeMeta`), qui lit lui-même noms et prix dans
+// lib/prestations-web.ts. Jusqu'au 2026-11-23, ce bloc recopiait l'ancienne
+// présentation (« Refonte de site WordPress », « Trois prestations :
+// Optimisation, Refonte ou Évolution », « au forfait, en 6 à 10 semaines »),
+// que la home ne porte plus. La home est rédigée en français ; l'anglais,
+// fermé (ENGLISH_PUBLISHED), reçoit les mêmes textes, comme dans `homeMeta`.
+const layoutMeta = (locale: 'fr' | 'en') => {
+  const home = homeMeta(locale)
+  return {
+    title: home.title,
+    description: home.description,
+    ogTitle: home.title,
+    ogDescription: home.description,
+    ogLocale: locale === 'en' ? 'en_US' : 'fr_FR',
+    altOgLocale: locale === 'en' ? 'fr_FR' : 'en_US',
+  }
 }
 
 export async function generateMetadata({
@@ -57,7 +48,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   const isEn = locale === 'en'
-  const m = isEn ? LAYOUT_META.en : LAYOUT_META.fr
+  const m = layoutMeta(isEn ? 'en' : 'fr')
   const canonical = isEn ? '/en' : '/'
   const ogUrl = isEn ? `${SITE_URL}/en` : SITE_URL
 
@@ -74,19 +65,10 @@ export async function generateMetadata({
       template: '%s | Next Impact',
     },
     description: m.description,
-    keywords: [
-      'refonte site WordPress',
-      'conseil techno web',
-      'IA coding',
-      'no-code',
-      'SaaS',
-      'choix architecture web',
-      'WordPress Headless',
-      'Next.js',
-      'web app sur-mesure',
-      'React',
-      'TypeScript',
-    ],
+    // Mêmes mots-clés communs que generatePageMetadata (siteConfig.keywords),
+    // alignés sur le catalogue. Les anciens (« conseil techno web », « IA
+    // coding », « no-code », « SaaS »…) décrivaient un positionnement abandonné.
+    keywords: [...new Set([...siteConfig.keywords, ...(homeMeta(isEn ? 'en' : 'fr').keywords ?? [])])],
     authors: [{ name: 'Agathe Karinthi-Martin', url: SITE_URL }],
     creator: 'Agathe Karinthi-Martin',
     publisher: 'Next Impact',

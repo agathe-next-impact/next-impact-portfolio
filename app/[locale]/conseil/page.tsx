@@ -37,8 +37,10 @@ export async function generateMetadata({
       ? "Redesign advice: a clear-cut opinion before you commit a budget"
       : "Conseil refonte : un avis tranché avant d'engager un budget",
     description: isEn
-      ? `Your WordPress site is aging? A free 15-minute call to lay out the situation, then a ${audit.price.en} audit with its roadmap: settle the direction before you commit a budget.`
-      : `Votre site WordPress vieillit ? Un échange gratuit de 15 minutes pour poser la situation, puis un audit + roadmap à ${audit.price.fr} HT : trancher la direction avant d'engager un budget.`,
+      ? // Calibrated for SERP display (≤ 160 characters): the previous version (175) was cut before the benefit.
+        `Your WordPress site is aging? A free 15-minute call, then a ${audit.price.en} audit with its roadmap: settle the direction before you commit a budget.`
+      : // Calibrée pour l'affichage SERP (≤ 160 caractères) : la version précédente (175) était tronquée avant le bénéfice.
+        `Votre site WordPress vieillit ? Un échange gratuit de 15 minutes, puis un audit + roadmap à ${audit.price.fr} HT : trancher la direction avant d'engager un budget.`,
     path: "/conseil",
     keywords: isEn
       ? [

@@ -70,6 +70,19 @@ export const revalidate = 86400
 const ANALYSER = { label: "Analyser mon site", href: SCAN_HREF, plain: true }
 const PARLER = { label: "Parler de ma refonte", href: RDV_HREF, external: true }
 
+// « L'essentiel » : le résumé citable de la page, affiché juste avant la FAQ
+// (ADR-024). Déclaré ici pour que le schéma Service en reprenne les lignes mot
+// pour mot : la description structurée ne dit rien que la page n'affiche.
+const ESSENTIEL = [
+  `${REFONTE_WP.nom} : vos contenus restent et votre équipe publie toujours dans WordPress ; le design, la vitesse et la base technique sont refaits. ${REFONTE_PRIX}, ${REFONTE_DELAI}.`,
+  `Deux formules à égalité, choisies selon votre situation : ${FORMULES.map(
+    (f) => `${f.nom.toLowerCase()} (${formulePrix(f).replace(/^À/, "à")}, ${f.semaines} semaines)`,
+  ).join(" ou ")}.`,
+  "Continuité : contenus repris, adresses de pages préservées ou redirigées. Aucune page perdue, aucun référencement perdu.",
+  "Chaque refonte commence par une première analyse de veille technique et stratégique. Prix et délai écrits avant de commencer, vitesse mesurée avant et après.",
+  `Maintenance à partir de ${MAINTENANCE_2026_11_LABEL.essentiel}, sans obligation ; sans abonnement, un forfait d'heures d'intervention reste disponible à la demande.`,
+]
+
 export default async function RefonteWordpressPage({
   params,
 }: {
@@ -104,11 +117,15 @@ export default async function RefonteWordpressPage({
     <main>
       <BreadcrumbJsonLd locale={locale} items={breadcrumbItems} />
       <JsonLd data={speakableWebPage} />
-      {/* Les deux formules, chacune à son plancher affiché sur la page. */}
+      {/* Les deux formules, chacune à son plancher affiché sur la page. La
+          description reprend quatre lignes de « L'essentiel » (l'offre, les
+          deux formules, la continuité, la veille et le cadre), visibles sur la
+          page : la première analyse de veille technique et stratégique, qui
+          distingue l'offre (ADR-014), y est dite. */}
       <ServiceJsonLd
         locale={locale}
         name={`${REFONTE_WP.nom} : thème sur mesure ou headless`}
-        description={`${REFONTE_WP.promesse} ${REFONTE_PRIX}, ${REFONTE_DELAI}. Prix et délai écrits avant de commencer.`}
+        description={ESSENTIEL.slice(0, 4).join(" ")}
         serviceType="Refonte de site WordPress"
         url={REFONTE_WP.path}
         offerCatalog={{
@@ -247,20 +264,10 @@ export default async function RefonteWordpressPage({
       <Separator />
 
       {/* Bloc 6 : « L'essentiel », la FAQ, puis l'appel final. Le cartouche
-          est le résumé citable de la page, juste avant la FAQ (ADR-024). */}
-      <EnBref
-        className="refonte-tldr"
-        label="L'essentiel"
-        lines={[
-          `${REFONTE_WP.nom} : vos contenus restent et votre équipe publie toujours dans WordPress ; le design, la vitesse et la base technique sont refaits. ${REFONTE_PRIX}, ${REFONTE_DELAI}.`,
-          `Deux formules à égalité, choisies selon votre situation : ${FORMULES.map(
-            (f) => `${f.nom.toLowerCase()} (${formulePrix(f).replace(/^À/, "à")}, ${f.semaines} semaines)`,
-          ).join(" ou ")}.`,
-          "Continuité : contenus repris, adresses de pages préservées ou redirigées. Aucune page perdue, aucun référencement perdu.",
-          "Chaque refonte commence par une première analyse de veille technique et stratégique. Prix et délai écrits avant de commencer, vitesse mesurée avant et après.",
-          `Maintenance à partir de ${MAINTENANCE_2026_11_LABEL.essentiel}, sans obligation ; sans abonnement, un forfait d'heures d'intervention reste disponible à la demande.`,
-        ]}
-      />
+          est le résumé citable de la page, juste avant la FAQ (ADR-024). Ses
+          lignes sont déclarées en tête de fichier (ESSENTIEL) : le schéma
+          Service les reprend. */}
+      <EnBref className="refonte-tldr" label="L'essentiel" lines={ESSENTIEL} />
 
       <Separator />
 

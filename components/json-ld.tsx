@@ -4,7 +4,7 @@
  */
 
 import { ENGLISH_PUBLISHED } from "@/i18n/routing";
-import { homeMeta, siteConfig } from "@/lib/metadata";
+import { homeMeta, siteConfig, stripEmDash } from "@/lib/metadata";
 import { LANDING, REFONTE_WP } from "@/lib/prestations-web";
 import {
   CTO_PATH,
@@ -25,6 +25,29 @@ import { OFFERS as CONSEIL_OFFERS, ECHANGE_URL, ECHANGE_NAME } from "@/lib/visio
 import { VEILLE_TITRE, pagePrixDeLaPrestation } from "@/lib/situations";
 
 type SchemaLocale = "fr" | "en";
+
+/**
+ * Charte § 3 : aucun tiret cadratin dans les données SEO et GEO, données
+ * structurées comprises. Les titres et descriptions qui arrivent ici viennent
+ * de sources éditoriales (front matter des articles, lib/case-studies-data.ts) :
+ * ils sont normalisés à la sortie, comme le fait generatePageMetadata pour les
+ * balises du <head>, sans toucher au texte affiché dans la page. Les schémas
+ * FAQPage et HowTo ne passent PAS par ici : leur texte doit rester identique,
+ * au caractère près, à ce que la page affiche.
+ */
+const cleanTitle = (text: string) => stripEmDash(text, "title");
+const cleanText = (text: string) => stripEmDash(text, "description");
+
+/**
+ * Fonction de la personne, déclarée une seule fois pour les trois nœuds
+ * `#person` (layout, home, /a-propos). Reprend ce que le site affiche : la home
+ * la présente comme « fondatrice de Next Impact Digital » (texte alternatif du
+ * portrait du héros, la légende visible ayant été retirée le 2026-11-21),
+ * /a-propos comme « Développeuse et fondatrice de Next Impact » (FAQ). L'ancien
+ * libellé, « Conseil techno web à l'heure de l'IA », était l'accroche du
+ * positionnement quitté, pas une fonction.
+ */
+const PERSON_JOB_TITLE = "Fondatrice de Next Impact, développeuse web";
 
 /** Normalise la locale reçue d'une route (string) vers les deux langues du site. */
 function schemaLocale(locale?: string): SchemaLocale {
@@ -147,7 +170,10 @@ const AUDIT = conseilOffer("architecture-projet-ia");
  * Types de service de l'entité, dans l'ordre des trois moments : Diagnostiquer,
  * Évoluer, Gérer (ADR-013). Déclarés UNE SEULE FOIS, sur le nœud d'entité du
  * layout (OrganizationJsonLd, émis sur toutes les pages). Le nœud LocalBusiness
- * de la home ne les répète plus (ADR-047). Les trois prestations y
+ * de la home ne les répète plus (ADR-047). La Vitrine évolutive, prestation
+ * web vendue sur /landing-evolutive depuis l'ADR-047, y figure sous son nom et
+ * ce qu'elle est (« landing page premium », la première ligne de « L'essentiel »
+ * de sa page), lus dans lib/prestations-web.ts. Les trois prestations y
  * portent leur nom et leur nom technique, lus dans lib/trajectoires.ts
  * (ADR-014). La veille technique et stratégique, caractéristique de toutes les
  * offres, y figure sous son nom (lib/situations.ts). Le suivi et maintenance
@@ -158,7 +184,9 @@ const SERVICE_TYPES: string[] = [
   // Diagnostiquer
   ECHANGE_NAME.fr,
   "Audit de site web et roadmap",
-  // Évoluer : les trois prestations, sous leur nom et leur nom technique.
+  // Évoluer : la Vitrine évolutive (ADR-047), puis les trois prestations, sous
+  // leur nom et leur nom technique.
+  `${LANDING.nom} : landing page premium`,
   ...TRAJECTOIRE_ORDER.map(
     (slug) => `${TRAJECTOIRES[slug].name.fr} : ${TRAJECTOIRES[slug].technique.fr}`,
   ),
@@ -313,7 +341,7 @@ export function OrganizationJsonLd() {
       "@type": "Person",
       "@id": `${siteConfig.url}/#person`,
       name: "Agathe Karinthi-Martin",
-      jobTitle: "Conseil techno web à l'heure de l'IA",
+      jobTitle: PERSON_JOB_TITLE,
       // Même url que les autres déclarations de #person (profil sur le site) ;
       // LinkedIn reste dans ses sameAs.
       url: `${siteConfig.url}/a-propos`,
@@ -370,6 +398,8 @@ export function OrganizationJsonLd() {
       "PostgreSQL",
       "PWA",
       "Application web sur-mesure",
+      "Création de site vitrine",
+      "Landing page",
       "Refonte de site WordPress",
       "Dette technique",
       "Core Web Vitals",
@@ -430,7 +460,12 @@ export function ArticleJsonLd({
   title: string;
   description: string;
   image: string;
-  datePublished: string;
+  /**
+   * Omise quand la date de publication n'est pas connue (fiche d'étude de cas
+   * sans mois) : le schéma ne déclare alors ni `datePublished` ni
+   * `dateModified`, plutôt qu'une date inventée.
+   */
+  datePublished?: string;
   dateModified?: string;
   author?: string;
   url: string;
@@ -456,11 +491,11 @@ export function ArticleJsonLd({
     "@type": type,
     ...(type === "TechArticle" && proficiencyLevel ? { proficiencyLevel } : {}),
     ...(type === "TechArticle" && dependencies ? { dependencies } : {}),
-    headline: title,
-    description: description,
+    headline: cleanTitle(title),
+    description: cleanText(description),
     image: image.startsWith("http") ? image : `${siteConfig.url}${image}`,
-    datePublished: datePublished,
-    dateModified: dateModified || datePublished,
+    ...(datePublished ? { datePublished } : {}),
+    ...(dateModified || datePublished ? { dateModified: dateModified || datePublished } : {}),
     ...(inLanguage ? { inLanguage } : {}),
     // Référence le nœud Person partagé du site (@id commun) plutôt qu'un doublon
     // anonyme : c'est ce qui consolide le graphe d'entités auteur ↔ organisation.
@@ -518,7 +553,7 @@ export function BreadcrumbJsonLd({
     itemListElement: items.map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      name: item.name,
+      name: cleanTitle(item.name),
       item: item.url.startsWith("http")
         ? item.url
         : `${siteConfig.url}${prefix}${prefix && item.url === "/" ? "" : item.url}`,
@@ -864,7 +899,7 @@ export function WebsiteJsonLd() {
  */
 export function PersonJsonLd({
   name = "Agathe Karinthi-Martin",
-  jobTitle = "Conseil techno web à l'heure de l'IA",
+  jobTitle = PERSON_JOB_TITLE,
   description = siteConfig.description,
   url = `${siteConfig.url}/a-propos`,
   image = `${siteConfig.url}${siteConfig.ogImage}`,
@@ -993,8 +1028,9 @@ export function HomepageJsonLd({ locale }: { locale?: string } = {}) {
         primaryImageOfPage: `${baseUrl}${siteConfig.ogImage}`,
         // Dernier remaniement éditorial substantiel de la home : elle ne
         // reflète plus que l'offre du Studio digital, deux points de départ
-        // (2026-11-21, ADR-047).
-        dateModified: "2026-11-21",
+        // (2026-11-21, ADR-047) ; h1 et sous-titre du héros revus et chapô
+        // retiré le 2026-11-22 (compléments de l'ADR-047).
+        dateModified: "2026-11-22",
         speakable: {
           "@type": "SpeakableSpecification",
           cssSelector: ["h1", ".home-tldr"],
@@ -1006,7 +1042,7 @@ export function HomepageJsonLd({ locale }: { locale?: string } = {}) {
         "@type": "Person",
         "@id": `${baseUrl}/#person`,
         name: "Agathe Karinthi-Martin",
-        jobTitle: "Conseil techno web à l'heure de l'IA",
+        jobTitle: PERSON_JOB_TITLE,
         // Pas de `description` ici : celle de l'entité (siteConfig.description)
         // décrit le catalogue de l'entreprise, pas la personne, et cite trois
         // prestations que la home ne présente plus.
@@ -1131,6 +1167,8 @@ export function HomepageJsonLd({ locale }: { locale?: string } = {}) {
           "TypeScript",
           "PostgreSQL",
           "PWA",
+          "Création de site vitrine",
+          "Landing page",
           "Refonte de site WordPress",
           VEILLE_TITRE.fr,
         ],
@@ -1199,8 +1237,8 @@ export function CollectionPageJsonLd({
   const data = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name,
-    description,
+    name: cleanTitle(name),
+    description: cleanText(description),
     url: absolute(url),
     ...(locale ? { inLanguage: locale === "en" ? "en-US" : "fr-FR" } : {}),
     isPartOf: { "@id": `${siteConfig.url}/#website` },
@@ -1210,9 +1248,9 @@ export function CollectionPageJsonLd({
       itemListElement: items.map((item, index) => ({
         "@type": "ListItem",
         position: index + 1,
-        name: item.name,
+        name: cleanTitle(item.name),
         url: absolute(item.url),
-        ...(item.description && { description: item.description }),
+        ...(item.description && { description: cleanText(item.description) }),
       })),
     },
   };
@@ -1286,8 +1324,8 @@ export function VideoObjectJsonLd({
   const data = {
     "@context": "https://schema.org",
     "@type": "VideoObject",
-    name,
-    description,
+    name: cleanTitle(name),
+    description: cleanText(description),
     thumbnailUrl: thumbnailUrl.startsWith("http")
       ? thumbnailUrl
       : `${siteConfig.url}${thumbnailUrl}`,

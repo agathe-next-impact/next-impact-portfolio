@@ -53,6 +53,9 @@ const prose = [
   "[&_.article-video]:relative [&_.article-video]:my-10 [&_.article-video]:block [&_.article-video]:w-full [&_.article-video]:max-w-none [&_.article-video]:aspect-video [&_.article-video]:overflow-hidden [&_.article-video]:bg-jet",
   "[&_.article-video>iframe]:absolute [&_.article-video>iframe]:inset-0 [&_.article-video>iframe]:h-full [&_.article-video>iframe]:w-full [&_.article-video>iframe]:border-0",
   "[&_.article-media]:my-10 [&_.article-media]:block [&_.article-media]:w-full [&_.article-media]:max-w-none",
+  // figure légendée : l'image colle à sa légende, la marge est portée par la figure
+  "[&_figure.article-media_img]:my-0 [&_figure.article-media_img]:h-auto [&_figure.article-media_img]:w-full",
+  "[&_figcaption]:mt-3 [&_figcaption]:font-mono [&_figcaption]:text-2xs [&_figcaption]:leading-relaxed [&_figcaption]:text-mid-gray",
 ].join(" ")
 
 export function BlogLayout({ post, children }: BlogLayoutProps) {

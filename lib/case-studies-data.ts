@@ -62,6 +62,23 @@ export function ongletDe(meta: { slug: string; famille: FamilleKey }): OngletKey
   return VITRINE_EVOLUTIVE_SLUGS.includes(meta.slug) ? "vitrine-evolutive" : "refonte";
 }
 
+/**
+ * Cas retirés de la liste (demande d'Agathe, 2026-10-27) ; leurs fiches restent
+ * en ligne. Déclarés ici, et non plus dans le composant client de la grille,
+ * pour que la page serveur lise la même liste (schéma CollectionPage).
+ */
+export const SLUGS_HORS_LISTE = ["comme-des-fous", "comme-des-fous-jeux"];
+
+/**
+ * Vrai si le cas a une carte dans la liste /etudes-de-cas : son onglet est
+ * affiché (ONGLET_ORDER) et il n'est pas retiré de la liste. Le schéma
+ * CollectionPage de la page ne déclare que ces cas : il ne liste rien que la
+ * grille ne montre.
+ */
+export function dansLaListe(meta: { slug: string; famille: FamilleKey }): boolean {
+  return ONGLET_ORDER.includes(ongletDe(meta)) && !SLUGS_HORS_LISTE.includes(meta.slug);
+}
+
 export type OffreConstructionKey = "wordpress" | "headless" | "plateforme" | "composant";
 
 export type OffreConseilKey =

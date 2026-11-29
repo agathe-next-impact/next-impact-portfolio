@@ -794,7 +794,8 @@ export const SITUATIONS: Situation[] = [
     budget: budgetTrajectoire("forfait-classique", "echange"),
     page: {
       metaTitle: "Site WordPress ingérable : l'assainir sans changer d'outil",
-      metaDescription: `Extensions empilées, mises à jour qui cassent, site qui ralentit : votre WordPress actuel assaini, sans reconstruction, à partir de ${fr(TRAJECTOIRES["forfait-classique"].priceValue)} HT, ${SUIVI_INCLUS_MOIS} mois de suivi inclus.`,
+      // ≤ 160 caractères (167 auparavant : la fin, « mois de suivi inclus », était tronquée).
+      metaDescription: `Extensions empilées, mises à jour qui cassent : votre WordPress actuel assaini, sans reconstruction, à partir de ${fr(TRAJECTOIRES["forfait-classique"].priceValue)} HT, ${SUIVI_INCLUS_MOIS} mois de suivi inclus.`,
       // Requête de SITUATION. La requête d'OFFRE « refonte site WordPress
       // prix » appartient à /refonte-wordpress (ADR-047) ; /solutions-web, page
       // d'orientation, garde la requête d'arbitrage « landing page ou refonte ».
@@ -872,7 +873,8 @@ export const SITUATIONS: Situation[] = [
     budget: budgetTrajectoire("forfait-headless", "echange"),
     page: {
       metaTitle: "Site WordPress lent ou daté : le refaire sans tout changer",
-      metaDescription: `Site WordPress lent ou daté, une équipe qui y publie chaque jour ? Reconstruit en WordPress sur mesure ou headless, même outil, à partir de ${fr(TRAJECTOIRES["forfait-headless"].priceValue)} HT, ${SUIVI_INCLUS_MOIS} mois de suivi inclus.`,
+      // ≤ 160 caractères (175 auparavant : le prix et le suivi inclus étaient tronqués).
+      metaDescription: `Site WordPress lent ou daté ? Reconstruit en WordPress sur mesure ou headless, votre équipe y publie comme avant : à partir de ${fr(TRAJECTOIRES["forfait-headless"].priceValue)} HT, ${SUIVI_INCLUS_MOIS} mois de suivi inclus.`,
       // Requête de SITUATION (le site lent). Les requêtes d'OFFRE et de
       // TECHNIQUE (« refonte WordPress headless », « WordPress headless »,
       // « Core Web Vitals WordPress ») appartiennent à /refonte-wordpress

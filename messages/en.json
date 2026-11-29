@@ -60,7 +60,7 @@
     "usefulLinks": "Useful links",
     "legalNotice": "Legal notice",
     "privacy": "Privacy",
-    "updated": "Updated: September 2026",
+    "updated": "Updated: November 2026",
     "about": "About",
     "services": "Delivery",
     "landingEvolutive": "Vitrine évolutive",
@@ -292,8 +292,8 @@
   "caseStudiesPage": {
     "breadcrumbHome": "Home",
     "breadcrumbCaseStudies": "Case studies",
-    "collectionName": "Case studies: tech decisions and selected work",
-    "collectionDescription": "Selected projects where the technology was chosen for the need: WordPress, Headless, PWA, business tool or lighter solution."
+    "collectionName": "Case studies: projects delivered, choices explained",
+    "collectionDescription": "Evolving showcase sites, WordPress redesigns, web and mobile apps: each case study explains the decision made (tech, budget, timeline) and the measured results."
   },
   "caseStudyDetail": {
     "metaNotFoundTitle": "Case study not found",
@@ -387,8 +387,8 @@
     }
   },
   "servicesPage": {
-    "metaTitle": "WordPress redesign: three services for an aging site",
-    "metaDescription": "Three services for an aging WordPress site: Optimization, Redesign (recommended) or Evolution. Price and timeline in writing before starting, watch analysis included.",
+    "metaTitle": "Landing page or WordPress redesign: two services, written prices",
+    "metaDescription": "Two starting points by situation: the Vitrine évolutive to launch a project or test a market, the Refonte WordPress for a site that has aged. Prices written before starting.",
     "breadcrumbHome": "Home",
     "breadcrumbServices": "Delivery",
     "calculateGain": {
@@ -440,7 +440,7 @@
   },
   "aboutPage": {
     "metaTitle": "Agathe Karinthi-Martin: 20 years of web, advice and redesign",
-    "metaDescription": "Technical, business, marketing, design: 20 years of web practice helping organizations of 20 to 250 people choose the right technology.",
+    "metaDescription": "Agathe Karinthi-Martin, founder of Next Impact: 20 years of digital experience, including 15 on the publishing side. Technical, business, marketing, design.",
     "breadcrumbHome": "Home",
     "breadcrumbAbout": "About",
     "hero": {

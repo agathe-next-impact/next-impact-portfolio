@@ -68,6 +68,19 @@ export const revalidate = 86400
 
 const DEMARRER = { label: LANDING.demarrerLabel, href: LANDING.demarrerHref }
 
+// « L'essentiel » : le résumé citable de la page, affiché juste avant la FAQ
+// (ADR-024). Déclaré ici pour que le schéma Service en reprenne les lignes mot
+// pour mot : la description structurée ne dit rien que la page n'affiche. La
+// première ligne relie le nom de l'offre à ce qu'elle est, une landing page :
+// c'est le terme que portent le titre de la page et ses données structurées.
+const ESSENTIEL = [
+  `La ${LANDING.nom} est une landing page premium : une grande page aboutie, à ${LANDING_PRIX}, textes et visuels compris, en ligne en ${LANDING.delaiSemaines} semaines.`,
+  "Pour un nouveau projet, une nouvelle offre ou un nouveau marché : vous décidez des pages suivantes sur des faits, pas sur des suppositions.",
+  `Extension : ${EXTENSION_PRIX} la page, prix fixe, ajoutée quand les retours clients ou les statistiques montrent qu'elle manque.`,
+  `Maintenance à partir de ${MAINTENANCE_2026_11_LABEL.essentiel}, sans obligation : hébergement, nom de domaine, mises à jour et sauvegardes. Le domaine et l'hébergement sont à votre nom.`,
+  "La base technique (WordPress, Astro ou Next.js) est retenue selon ce que vous prévoyez : vous n'avez pas à choisir.",
+]
+
 // Bloc 6 : la base technique retenue selon la situation. Le visiteur ne
 // choisit pas ; la correspondance est celle des directives du 2026-11-21.
 const BASES = [
@@ -110,11 +123,14 @@ export default async function LandingEvolutivePage({
     <main>
       <BreadcrumbJsonLd locale={locale} items={breadcrumbItems} />
       <JsonLd data={speakableWebPage} />
-      {/* Le prix déclaré est celui que la page affiche : un prix fixe. */}
+      {/* Le prix déclaré est celui que la page affiche : un prix fixe. La
+          description reprend trois lignes de « L'essentiel » (l'offre, pour
+          qui, l'Extension), visibles sur la page. L'ancienne citait le chapô
+          du héros, retiré le 2026-11-22. */}
       <ServiceJsonLd
         locale={locale}
         name={`${LANDING.nom} : landing page premium, textes et visuels compris`}
-        description={`Une grande page aboutie, travaillée dans sa structure, ses textes et son rendu, pensée pour convertir. ${LANDING_PRIX}, textes et visuels compris, ${LANDING_DELAI.toLowerCase()}. Page supplémentaire : ${EXTENSION_PRIX}, prix fixe.`}
+        description={ESSENTIEL.slice(0, 3).join(" ")}
         serviceType="Création de landing page"
         url={LANDING.path}
         offer={{ price: LANDING.priceValue }}
@@ -350,21 +366,10 @@ export default async function LandingEvolutivePage({
       <Separator />
 
       {/* Bloc 8 : « L'essentiel », la FAQ, puis l'appel final. Le cartouche
-          est le résumé citable de la page, juste avant la FAQ (ADR-024). Sa
-          première ligne relie le nom de l'offre à ce qu'elle est, une landing
-          page : c'est le terme que portent le titre de la page et ses
-          données structurées. */}
-      <EnBref
-        className="landing-tldr"
-        label="L'essentiel"
-        lines={[
-          `La ${LANDING.nom} est une landing page premium : une grande page aboutie, à ${LANDING_PRIX}, textes et visuels compris, en ligne en ${LANDING.delaiSemaines} semaines.`,
-          "Pour un nouveau projet, une nouvelle offre ou un nouveau marché : vous décidez des pages suivantes sur des faits, pas sur des suppositions.",
-          `Extension : ${EXTENSION_PRIX} la page, prix fixe, ajoutée quand les retours clients ou les statistiques montrent qu'elle manque.`,
-          `Maintenance à partir de ${MAINTENANCE_2026_11_LABEL.essentiel}, sans obligation : hébergement, nom de domaine, mises à jour et sauvegardes. Le domaine et l'hébergement sont à votre nom.`,
-          "La base technique (WordPress, Astro ou Next.js) est retenue selon ce que vous prévoyez : vous n'avez pas à choisir.",
-        ]}
-      />
+          est le résumé citable de la page, juste avant la FAQ (ADR-024). Ses
+          lignes sont déclarées en tête de fichier (ESSENTIEL) : le schéma
+          Service les reprend. */}
+      <EnBref className="landing-tldr" label="L'essentiel" lines={ESSENTIEL} />
 
       <Separator />
 

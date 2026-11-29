@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { VIGNETTE_CADRE, VignetteImage } from "@/components/case-studies/vignette-image";
 import { Stagger, StaggerItem } from "@/components/ui/reveal";
-import { ONGLET_ORDER, VITRINE_EVOLUTIVE_SLUGS } from "@/lib/case-studies-data";
+import { ONGLET_ORDER, SLUGS_HORS_LISTE, VITRINE_EVOLUTIVE_SLUGS } from "@/lib/case-studies-data";
 import type { CaseStudyCard, OngletKey } from "@/lib/case-studies-data";
 import { cn } from "@/lib/utils";
 
@@ -23,8 +23,12 @@ interface RealisationsProps {
   defaultTab?: RealisationsTab;
 }
 
-/** Cas retirés de la liste (demande d'Agathe, 2026-10-27) ; leurs fiches restent en ligne. */
-const MASQUES = ["comme-des-fous", "comme-des-fous-jeux"];
+/**
+ * Cas retirés de la liste (demande d'Agathe, 2026-10-27) ; leurs fiches restent
+ * en ligne. Liste lue dans lib/case-studies-data.ts, que lit aussi le schéma
+ * CollectionPage de la page.
+ */
+const MASQUES = SLUGS_HORS_LISTE;
 /** Cas remontés en tête de leur onglet, dans cet ordre. */
 const EN_TETE = ["signaux-faibles", "sowee", "infralliance", "proditec"];
 /** Cartes en pleine largeur de grille (image à gauche, texte à droite en desktop). */
