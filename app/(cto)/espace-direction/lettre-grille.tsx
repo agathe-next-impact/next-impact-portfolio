@@ -22,7 +22,7 @@ import { ESPACE_PATH } from "./session";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Une lettre de veille en grille, quelle que soit sa source (atelier, Signaux
-// Faibles, Sentinelle) : la grille ne connaît que les formes que
+// Faibles) : la grille ne connaît que les formes que
 // `structureLettre` a reconnues.
 //
 // La lecture est rangée en trois temps (`lecture`) : ce qu'il faut faire, ce

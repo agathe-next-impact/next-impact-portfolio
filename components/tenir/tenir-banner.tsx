@@ -3,8 +3,7 @@
 // Bandeau « Après la livraison » : bas de page de /solutions-web (ADR-012,
 // amendé par l'ADR-013). Après une refonte, la question est « qui tient le
 // site ? ». Il présente les DEUX abonnements du moment « Gérer », du plus
-// léger au plus engageant, et renvoie vers la page du moment. Sentinelle n'est
-// plus une marche : elle est incluse dans le suivi et se dit en pastille.
+// léger au plus engageant, et renvoie vers la page du moment.
 // Le nom du composant (TenirBanner) est un identifiant technique, inchangé.
 //
 // Offres de fin de parcours (charte §5) : jamais dans un héros ni en CTA
@@ -81,11 +80,6 @@ export function TenirBanner({ tone = "jet" }: { tone?: "obsidian" | "jet" }) {
             </Link>
           ))}
         </div>
-        <p className="font-inter-tight text-sm leading-relaxed text-mid-gray">
-          {isEn
-            ? "Sentinelle, the watch letters and alerts on your site's components, is included from maintenance up."
-            : "Sentinelle, les lettres de veille et les alertes sur les composants de votre site, est incluse dès la maintenance."}
-        </p>
         <Link
           href={MAINTENANCE_PATH}
           className="group inline-flex items-center gap-1.5 self-start font-mono text-2xs uppercase tracking-[0.08em] text-accent-secondary no-underline hover:text-foreground"

@@ -288,8 +288,8 @@ export default function HomePerf({
               : "Mesuré en direct depuis votre appareil — les valeurs dépendent de votre réseau et de votre matériel."}
         </p>
         <div className="flex flex-wrap items-center gap-3">
-          <Link href="/scan" className={BTN_PRIMARY}>
-            {isEn ? "And yours? Book a free audit" : "Et le vôtre ? Réservez un audit gratuit"}
+          <Link href="/outils" className={BTN_PRIMARY}>
+            {isEn ? "And yours? Try the free tools" : "Et le vôtre ? Essayez les outils gratuits"}
             <ArrowRight size={14} />
           </Link>
         </div>

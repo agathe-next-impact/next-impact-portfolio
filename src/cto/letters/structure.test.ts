@@ -345,7 +345,7 @@ describe("toutes sources : la forme décide, pas l'origine", () => {
     ]);
   });
 
-  it("Sentinelle : axes en h3 numérotés, verdict « À traiter », échéancier en dates ISO", () => {
+  it("axes en h3 numérotés, verdict « À traiter », échéancier en dates ISO", () => {
     const lettre = structureLettre(
       [
         h("h2", "Les douze axes"),

@@ -161,9 +161,6 @@ export async function generateMetadata(): Promise<Metadata> {
                     pageMetadata.services()
                   </code>
                   <code className="bg-gray-100 dark:bg-gray-900 px-2 py-1 rounded">
-                    pageMetadata.audit()
-                  </code>
-                  <code className="bg-gray-100 dark:bg-gray-900 px-2 py-1 rounded">
                     pageMetadata.contact()
                   </code>
                   <code className="bg-gray-100 dark:bg-gray-900 px-2 py-1 rounded">

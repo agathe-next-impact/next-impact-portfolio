@@ -31,9 +31,9 @@ interface ToolLink {
 
 const TOOL_LINKS_FR: ToolLink[] = [
   {
-    href: "/scan",
-    title: "Diagnostic Web & IA",
-    description: "Obtenez une première orientation avant de construire.",
+    href: "/outils",
+    title: "Outils gratuits",
+    description: "Situez votre site et votre projet avant de construire, sans inscription.",
     icon: SearchCheck,
     color: "text-lightyellow",
   },
@@ -48,9 +48,9 @@ const TOOL_LINKS_FR: ToolLink[] = [
 
 const TOOL_LINKS_EN: ToolLink[] = [
   {
-    href: "/scan",
-    title: "Web & AI diagnostic",
-    description: "Get a first direction before building.",
+    href: "/outils",
+    title: "Free tools",
+    description: "Size up your site and your project before building, no sign-up.",
     icon: SearchCheck,
     color: "text-lightyellow",
   },
@@ -503,7 +503,7 @@ function getCategoryRelevantLinks(
       return [
         { href: "/wordpress-headless", title: t("Headless WordPress", "WordPress Headless") },
         ...base,
-        { href: "/scan", title: t("AI audit", "Audit IA") },
+        { href: "/outils", title: t("Free tools", "Outils gratuits") },
         { href: "/etudes-de-cas", title: t("Case studies", "Études de cas") },
         { href: "/landing-evolutive", title: "Vitrine évolutive" },
         { href: "/refonte-wordpress", title: "Refonte WordPress" },
@@ -512,13 +512,13 @@ function getCategoryRelevantLinks(
       return [
         ...base,
         { href: "/wordpress-headless", title: t("Headless WordPress", "WordPress Headless") },
-        { href: "/scan", title: t("AI audit", "Audit IA") },
+        { href: "/outils", title: t("Free tools", "Outils gratuits") },
         { href: "/etudes-de-cas", title: t("Case studies", "Études de cas") },
       ];
     case "seo":
       return [
         ...base,
-        { href: "/scan", title: t("AI audit", "Audit IA") },
+        { href: "/outils", title: t("Free tools", "Outils gratuits") },
         { href: "/documentation/marketing-digital", title: t("Digital marketing", "Marketing Digital") },
         { href: "/landing-evolutive", title: "Vitrine évolutive" },
         { href: "/refonte-wordpress", title: "Refonte WordPress" },
@@ -535,7 +535,7 @@ function getCategoryRelevantLinks(
       return [
         ...base,
         { href: "/documentation/seo", title: t("SEO guide", "Guide SEO") },
-        { href: "/scan", title: t("AI audit", "Audit IA") },
+        { href: "/outils", title: t("Free tools", "Outils gratuits") },
         { href: "/contact", title: "Contact" },
       ];
     case "applications-web-mobile":
@@ -551,14 +551,14 @@ function getCategoryRelevantLinks(
       return [
         ...base,
         { href: "/cahier-des-charges", title: t("Specifications", "Cahier des charges") },
-        { href: "/scan", title: t("AI audit", "Audit IA") },
+        { href: "/outils", title: t("Free tools", "Outils gratuits") },
         { href: "/wordpress-headless", title: t("Headless WordPress", "WordPress Headless") },
         { href: "/contact", title: "Contact" },
       ];
     default:
       return [
         ...base,
-        { href: "/scan", title: t("AI audit", "Audit IA") },
+        { href: "/outils", title: t("Free tools", "Outils gratuits") },
         { href: "/etudes-de-cas", title: t("Case studies", "Études de cas") },
         { href: "/landing-evolutive", title: "Vitrine évolutive" },
         { href: "/refonte-wordpress", title: "Refonte WordPress" },

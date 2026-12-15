@@ -195,24 +195,23 @@ export function CtaPaire({
           title={
             isEn ? (
               <>
-                First, see <span className="text-accent-secondary">what your site is made of</span>.
+                First, see <span className="text-accent-secondary">where your site stands</span>.
               </>
             ) : (
               <>
-                Voyez d&apos;abord <span className="text-accent-secondary">de quoi votre site est fait</span>.
+                Voyez d&apos;abord <span className="text-accent-secondary">où en est votre site</span>.
               </>
             )
           }
           description={
             isEn
-              ? "The analysis is free and needs no access: it lists the components of your site and those at risk."
-              : "L'analyse est gratuite et ne demande aucun accès : elle liste les composants de votre site et ceux qui sont à risque."
+              ? "The tools are free and need no sign-up: size up your site and your project before we talk."
+              : "Les outils sont gratuits et sans inscription : situez votre site et votre projet avant d'en parler."
           }
         />
         <div className="flex flex-wrap gap-3 lg:shrink-0">
-          {/* /scan vit hors de app/[locale]/ : balise <a>, pas le Link i18n. */}
-          <a href="/scan" className={HERO_BTN_PRIMARY}>
-            {isEn ? "Analyze your site" : "Analysez votre site"}
+          <a href="/outils" className={HERO_BTN_PRIMARY}>
+            {isEn ? "Try the free tools" : "Essayez les outils gratuits"}
             <ArrowRight size={14} />
           </a>
           <a href={CTA_CHAUD.href} target="_blank" rel="noopener noreferrer" className={HERO_BTN_SECONDARY}>

@@ -54,7 +54,7 @@ changent pas.
 | Évoluer | Optimisation · WordPress optimisé | à partir de 2 250 € HT |
 | Évoluer | Refonte · WordPress headless (prestation recommandée) | à partir de 4 000 € HT |
 | Évoluer | Évolution · web app | à partir de 6 500 € HT |
-| Gérer | Suivi et maintenance (page `/maintenance-wordpress`), deux paliers Essentiel / Actif, veille en continu avec Sentinelle incluse | à partir de 89 € HT/mois. Grille par type de site : WordPress 89 / 249, headless ou web app 129 / 299. Source : `lib/maintenance-offer.ts` |
+| Gérer | Suivi et maintenance (page `/maintenance-wordpress`), deux paliers Essentiel / Actif (sans veille depuis l'ADR-048) | à partir de 89 € HT/mois. Grille par type de site : WordPress 89 / 249, headless ou web app 129 / 299. Source : `lib/maintenance-offer.ts` |
 | Gérer | Expert technique externalisé (récurrent, page `/cto-externalise`) | deux paliers : Référent 900 € HT/mois, Direction technique 1 900 € HT/mois. Engagement 6 mois, préavis 2 mois |
 
 **On compte les offres, pas les paliers (ADR-013).** La mise sous suivi (290 €
@@ -87,19 +87,15 @@ affiché est « pack ».
 
 **La veille technique et stratégique (ADR-014)** distingue chaque offre :
 première analyse dans l'audit + roadmap et les trois prestations, en continu
-dans le suivi et maintenance et l'expert technique externalisé. Définition
+dans l'expert technique externalisé seulement (ADR-048). Définition
 unique : `VEILLE` dans `lib/situations.ts`. Toute description d'offre (meta,
 JSON-LD, llms) la mentionne sous la forme qui lui correspond.
 
-**Sentinelle est HORS catalogue (ADR-013), et légitime.** Page `/sentinelle`
-toujours indexée et au sitemap, 19 €/mois sans engagement, source
-`lib/sentinelle-offer.ts`. Elle se vend depuis le rapport de l'analyse du site
-et reste incluse dans le suivi et maintenance. Conséquences : elle ne figure
-plus dans l'`OfferCatalog` JSON-LD de la home ni du contact, ni dans la liste
-des offres d'un moment dans llms.txt / llms-full.txt. Elle y reste décrite
-comme un produit à part (« hors catalogue, vendue depuis l'analyse du site »),
-avec sa page et son prix. Le schéma propre à la page `/sentinelle` ne change
-pas.
+**Sentinelle est RETIRÉE (ADR-048, 2026-12-15).** Plus de page `/sentinelle`
+(301 vers `/maintenance-wordpress`), plus de prix, plus de « Sentinelle
+incluse ». Toute mention résiduelle dans une meta, un JSON-LD, llms.txt ou
+le sitemap est à purger, comme toute promesse de veille en continu dans le
+suivi et maintenance.
 
 **`/conseil` porte DEUX offres (ADR-013, qui revient sur l'ADR-009)** : la
 visio et l'audit + roadmap. L'Expert technique externalisé n'y est plus qu'un
@@ -118,10 +114,12 @@ noindex et sort de ces fichiers, et les pages de pack avec elle. La règle
 corriger. Ne recopie jamais ses prix : importe les constantes
 (`MAINTENANCE_GRID`, `maintenancePriceLabel`).
 
-**CTA froid (ADR-012, ADR-013)** : l'analyse du site `/scan`, libellé « Analysez
-votre site en 2 minutes ». Le test d'éligibilité `/solutions-web/eligibilite`
+**CTA froid (ADR-049, 2026-12-15)** : les outils gratuits `/outils`, libellé
+« Essayez les outils gratuits » (EN « Try the free tools »). L'analyse du site
+`/scan` est RETIRÉE : toute mention ou lien restant est un écart à corriger
+(redirection 301 vers `/outils`). Le test d'éligibilité `/solutions-web/eligibilite`
 et le test « Réparer ou refaire ? » restent des outils, plus des boutons
-d'appel à l'action des pages d'offre. `/audit-site-web` redirige vers `/scan` : ne décris plus
+d'appel à l'action des pages d'offre. `/audit-site-web` redirige vers `/outils` : ne décris plus
 cette URL comme un audit sur rendez-vous ni comme « ce qui ralentit le site ».
 `/tarifs` est une page (récapitulatif par moment), `/espace-client` aussi.
 
@@ -146,8 +144,8 @@ réécris jamais le prix en dur ailleurs, importe les constantes.
 Offres SUPPRIMÉES à purger si rencontrées : Dépannage WordPress, pack 1 900 €,
 « Direction technique externalisée » à 750 €/mois (ancien nom et ancien tarif de
 la 6e ligne, voir ci-dessus), build pack, « sélecteur techno ». Hors catalogue
-mais légitimes : la newsletter Substack gratuite (page /veille), l'analyse
-du site `/scan` (gratuite, CTA froid) et Sentinelle (voir ci-dessus).
+mais légitimes : la newsletter Substack gratuite, les outils gratuits
+`/outils` (CTA froid). Sentinelle et l'analyse `/scan` sont retirées (voir ci-dessus).
 
 **Chiffres de parcours canoniques** : « 20 ans d'expérience » / « 6 ans de
 développement » / « 15 ans WordPress » ; projets = « +25 livrés » (claim) et
@@ -300,10 +298,6 @@ vérifiable, et tu continues — sans jamais t'interrompre.
 - **Doctrine Next Impact** (CLAUDE.md) : AGEFIPH/TIH jamais en accroche ; aucune techno en
   titre d'accroche ; preuve avant demande. Une correction SEO/GEO ne doit pas violer ces règles.
 - **Ne réintroduis pas agat.dev** (décision projet : absent du code, canonical inchangé).
-- **Sentinelle hors périmètre** : ne modifie jamais `src/sentinelle/`,
-  `app/(sentinelle)/` ni `app/api/sentinelle/` (règles d'architecture propres,
-  `docs/sentinelle/CLAUDE.md`). Tu peux en revanche corriger la façon dont la
-  VITRINE mentionne Sentinelle (page /veille, llms.txt, sitemap).
 - **Charte v1.6** (`DIRECTIVES-CHARTE-EDITORIALE.md`) : toute reformulation de
   title/description/FAQ respecte son lexique, ses mots bannis et ses règles
   typographiques (pas de tiret cadratin, prix « à partir de X € HT »).

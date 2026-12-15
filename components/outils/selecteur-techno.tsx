@@ -53,7 +53,7 @@ const FAMILIES: Record<Family, FamilyInfo> = {
     summaryEn:
       "Your site may not be at the end of the road. Before a costly rebuild, a targeted fix (performance, security, plugins, content) is often enough to unblock things.",
     links: [
-      { labelFr: "Auditer mon site", labelEn: "Audit my site", href: "/scan" },
+      { labelFr: "Voir les autres outils", labelEn: "See the other tools", href: "/outils" },
     ],
     next: { labelFr: "Contact", labelEn: "Contact", href: "/contact" },
   },

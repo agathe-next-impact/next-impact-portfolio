@@ -9,7 +9,6 @@
     "documentation": "Ressources",
     "caseStudies": "Études de cas",
     "contact": "Contact",
-    "mainCta": "Diagnostic 2 min",
     "visioConseil": "Appel gratuit",
     "onDemand": "À la demande",
     "free": "Gratuit",
@@ -27,7 +26,7 @@
     "tenir": "Suivi et Pilotage",
     "navMaintenance": "Maintenance",
     "navConseil": "Conseil",
-    "analyserSite": "Analyser mon site",
+    "outilsGratuits": "Essayez les outils gratuits",
     "discutonsEn": "Discutons-en",
     "echangeGratuit": "Échange gratuit",
     "realisation": "Études de cas",
@@ -69,12 +68,10 @@
     "documentation": "Documentation",
     "blog": "Blog",
     "resources": "Ressources",
-    "freeAiAudit": "Diagnostic Web & IA",
     "wordpressHeadlessPillar": "WordPress Headless",
     "visioConseil": "Échange de 15 minutes",
     "ctoExternalise": "Expert technique externalisé",
     "tarifs": "Tarifs",
-    "sentinelle": "Sentinelle",
     "maintenance": "Suivi et maintenance",
     "clientArea": "Espace client",
     "veille": "Agents de veille IA",
@@ -133,7 +130,6 @@
   "hero": {
     "available": "Disponible",
     "experience": "20 ans d'expérience digitale dont 6 en développement",
-    "auditTimer": "en 2 minutes",
     "wordpressLogoAlt": "Logo WordPress",
     "nextjsLogoAlt": "Logo Next.js",
     "profileImageAlt": "Photo de profil"
@@ -156,16 +152,16 @@
   },
   "ctaSection": {
     "audit": {
-      "badge": "Diagnostic Web & IA",
+      "badge": "Outils gratuits",
       "title": "Avant de construire, choisissez la bonne voie",
-      "subtitleStart": "Réservez un",
-      "subtitleHighlight": "audit gratuit avec des recommandations personnalisées",
-      "subtitleEnd": ", gratuit et sans engagement.",
+      "subtitleStart": "Situez votre site et votre projet avant d'en parler, avec les",
+      "subtitleHighlight": "outils de décision gratuits",
+      "subtitleEnd": "et sans inscription.",
       "pillPerformance": "Performance ↑",
       "pillRoi": "Projection ROI",
       "pillCost": "Maîtrise des coûts",
-      "ctaLabel": "Réserver mon audit gratuit",
-      "footer": "Gratuit · Sur rendez-vous · Sans engagement"
+      "ctaLabel": "Essayez les outils gratuits",
+      "footer": "Gratuit · Sans inscription · Sans engagement"
     },
     "conversion": {
       "badge": "Questionnaire interactif",
@@ -243,12 +239,6 @@
     "title": "Simulateur de ROI — Performance web",
     "subtitle": "Calculez le manque à gagner dû à un site lent et projetez les revenus supplémentaires générés par une migration headless.",
     "breadcrumbRoi": "Simulateur de ROI"
-  },
-  "auditPage": {
-    "metaTitle": "Analysez votre site en 2 minutes",
-    "metaDescription": "Une adresse, un rapport, aucun accès demandé : de quoi votre site est fait, et quels composants sont à risque.",
-    "breadcrumbHome": "Accueil",
-    "breadcrumbAudit": "Audit de site"
   },
   "demoPage": {
     "metaTitle": "Démos : sites web, web apps et applications mobiles",
@@ -350,7 +340,7 @@
       "independant": "Indépendant"
     },
     "cta": {
-      "cold": "Réserver mon audit gratuit",
+      "cold": "Essayez les outils gratuits",
       "coldConseil": "Demander un diagnostic",
       "warm": {
         "sites-institutionnels": "Discuter de la refonte de votre site",
@@ -528,17 +518,6 @@
         "projets": "projets web livrés",
         "projetsCta": "Voir les études de cas"
       }
-    },
-    "ctaFinal": {
-      "label": "Et maintenant ?",
-      "title": "Et maintenant ?",
-      "coldTag": "Diagnostic gratuit · 2 min",
-      "coldTitle": "Voyez ce qui ralentit votre site en 2 min",
-      "coldDescription": "Diagnostic gratuit, sans engagement, sans email commercial derrière.",
-      "coldCta": "Lancer le diagnostic",
-      "warmTag": "Rendez-vous",
-      "warmTitle": "Discuter de votre projet",
-      "warmCta": "Prendre rendez-vous"
     }
   },
   "expandableCards": {

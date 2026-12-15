@@ -20,8 +20,8 @@ export async function generateMetadata({
   return generatePageMetadata({
     title: isEn ? "Privacy policy" : "Politique de confidentialité",
     description: isEn
-      ? "How Next Impact Digital collects and processes your personal data (contact and audit forms, audience measurement, Sentinelle monitoring service), and your GDPR rights."
-      : "Comment Next Impact Digital collecte et traite vos données personnelles (formulaires de contact et d'audit, mesure d'audience, service de veille Sentinelle) et vos droits RGPD.",
+      ? "How Next Impact Digital collects and processes your personal data (contact and audit forms, audience measurement), and your GDPR rights."
+      : "Comment Next Impact Digital collecte et traite vos données personnelles (formulaires de contact et d'audit, mesure d'audience) et vos droits RGPD.",
     path: "/confidentialite",
     noindex: true,
     locale,
@@ -91,9 +91,9 @@ export default async function PrivacyPolicy({
           <p>Je collecte uniquement les données nécessaires aux finalités suivantes :</p>
           <ul>
             <li>
-              <strong>Formulaire de contact et demande d'audit gratuit</strong> : nom,
+              <strong>Formulaire de contact et demande de diagnostic gratuit</strong> : nom,
               adresse email, entreprise (facultatif), URL de votre site et message. Ces
-              données servent à vous répondre, réaliser l'audit demandé et, le cas
+              données servent à vous répondre, réaliser le diagnostic demandé et, le cas
               échéant, établir un devis.
             </li>
             <li>
@@ -103,7 +103,7 @@ export default async function PrivacyPolicy({
             </li>
             <li>
               <strong>Protection anti-spam des formulaires</strong> : au moment où vous
-              envoyez un formulaire (contact, audit, analyse Sentinelle), le service{" "}
+              envoyez un formulaire (contact, audit, newsletter), le service{" "}
               <strong>Google reCAPTCHA</strong> est chargé et évalue la requête (adresse
               IP, informations sur le navigateur et l'interaction) pour distinguer un
               humain d'un robot. Il n'est jamais chargé à la simple consultation des
@@ -136,8 +136,7 @@ export default async function PrivacyPolicy({
             <strong>Google</strong> (Analytics, reCAPTCHA) et <strong>Microsoft</strong>{" "}
             (Clarity).
             Certains de ces prestataires peuvent traiter des données hors UE, avec les
-            garanties appropriées (clauses contractuelles types). Le service Sentinelle a
-            ses propres sous-traitants, listés au §8.3.
+            garanties appropriées (clauses contractuelles types).
           </p>
 
           <h2>5. Durée de conservation</h2>
@@ -168,120 +167,7 @@ export default async function PrivacyPolicy({
             <Link href="/mentions-legales">mentions légales</Link>.
           </p>
 
-          <h2>8. Sentinelle — diagnostic technique et surveillance</h2>
-          <p>
-            <strong>Sentinelle</strong> est le service de veille technique de Next Impact
-            Digital. Il donne lieu à deux traitements distincts, décrits ici parce qu'ils
-            ne relèvent ni des formulaires ni de la mesure d'audience.
-          </p>
-
-          <h3>8.1 Diagnostic à la demande (page d'analyse)</h3>
-          <p>
-            Quand vous demandez l'analyse d'un site, j'enregistre l'adresse analysée, le
-            résultat technique (composants publiquement détectables et leurs versions), la
-            date, ainsi qu'une <strong>empreinte de votre adresse IP</strong> et votre
-            navigateur — uniquement pour empêcher l'usage abusif de l'outil. L'adresse IP
-            elle-même n'est jamais stockée : seul un condensé irréversible l'est. Si vous
-            laissez votre adresse e-mail pour recevoir le rapport, elle est conservée avec
-            l'analyse. <strong>Base légale</strong> : mesure précontractuelle, à votre
-            demande, et intérêt légitime à protéger l'outil des abus. L'analyse ne lit que
-            ce que votre site sert publiquement : aucun test d'intrusion, aucune tentative
-            d'accès.
-          </p>
-
-          <h3>8.2 Surveillance contractuelle (abonnement)</h3>
-          <p>
-            L&apos;abonnement commence par une demande d&apos;inscription (nom,
-            organisation, e-mail, adresse du site), que je valide avant d&apos;ouvrir
-            votre espace. <strong>Base légale</strong> : mesure précontractuelle, à votre
-            demande.
-          </p>
-          <p>
-            Pour un abonné, je conserve la fiche client (nom, e-mail, société, adresse du
-            site, secteur, notes d'échange) et l'inventaire technique du site surveillé,
-            ainsi que les alertes et les lettres d'information produites.{" "}
-            <strong>Base légale</strong> : exécution du contrat. L'inventaire technique
-            d'un site est une donnée sensible en soi — c'est ce qu'un attaquant voudrait :
-            il ne sort jamais de la base, n'est jamais archivé « au cas où », et il est
-            supprimé à la résiliation dans le délai indiqué ci-dessous.
-          </p>
-
-          <h3>8.3 Accès à votre espace abonné</h3>
-          <p>
-            L'espace abonné n'utilise <strong>pas de mot de passe</strong> : vous demandez
-            un lien de connexion, il vous est envoyé à l'adresse de votre abonnement. Ce
-            lien est valable <strong>quinze minutes</strong>, ne fonctionne{" "}
-            <strong>qu'une seule fois</strong>, et n'est pas conservé tel quel : seule une
-            empreinte irréversible est stockée, supprimée dès que le lien a servi ou qu'il
-            a expiré. Une fois connecté, un cookie technique garde votre session ouverte
-            30 jours ; il ne sert qu'à ça et ne mesure rien.{" "}
-            <strong>Base légale</strong> : exécution du contrat.
-          </p>
-
-          <h3>8.4 Sous-traitants propres à Sentinelle</h3>
-          <p>
-            <strong>Neon</strong> (base de données, UE), <strong>Inngest</strong>{" "}
-            (exécution des tâches planifiées), <strong>Google</strong> (envoi des e-mails
-            de veille, protection anti-spam reCAPTCHA de la page d'analyse) et{" "}
-            <strong>Anthropic</strong> (rédaction assistée des alertes). Deux précisions qui me
-            semblent devoir être écrites plutôt que sous-entendues : le modèle de langage
-            qui aide à rédiger une alerte <strong>ne reçoit jamais votre nom ni votre
-            adresse e-mail</strong> — il travaille sur le fait technique, le secteur et le
-            contexte du site ; et aucune donnée de facturation n&apos;entre dans la base
-            Sentinelle : la facturation se fait à part, hors ligne.
-          </p>
-
-          <h3>8.5 Durées de conservation</h3>
-          <ul>
-            <li>Empreinte d'IP et navigateur d'une analyse : <strong>24 heures</strong>.</li>
-            <li>
-              Analyse sans adresse e-mail laissée : <strong>30 jours</strong>, puis
-              suppression complète.
-            </li>
-            <li>
-              Résultat technique d'une analyse identifiée : <strong>12 mois</strong> ; un
-              état technique d'il y a un an n'a plus de valeur.
-            </li>
-            <li>
-              Adresse e-mail laissée sur un rapport : <strong>3 ans</strong> après le
-              dernier échange — même régime que le formulaire de contact.
-            </li>
-            <li>
-              Demande d&apos;inscription : <strong>30 jours</strong> après qu&apos;elle a
-              été traitée ; sans réponse, <strong>3 ans</strong> comme une adresse laissée
-              sur un rapport.
-            </li>
-            <li>
-              Fiche client et inventaire technique : <strong>3 mois</strong> après la
-              résiliation (fenêtre de réactivation), puis effacement.
-            </li>
-            <li>
-              Textes des alertes et des lettres d'information : <strong>12 mois</strong>{" "}
-              après la résiliation, comme preuve de la prestation rendue, puis effacement.
-              Ne subsistent alors que des données sans lien avec une personne.
-            </li>
-            <li>
-              Liens de connexion à l'espace abonné : <strong>15 minutes</strong>, stockés
-              sous forme d'empreinte, supprimés dès l'usage.
-            </li>
-            <li>Factures : <strong>10 ans</strong>, hors de la base Sentinelle (obligation comptable).</li>
-          </ul>
-          <p>
-            Ces durées sont appliquées par une purge automatique quotidienne, pas
-            seulement annoncées ici. Un point d'honnêteté : les sauvegardes de la base
-            survivent quelques jours à une suppression, l'effacement est donc{" "}
-            <strong>effectif sous 7 jours</strong>. Pour demander l'effacement de vos
-            données avant l'échéance, écrivez à{" "}
-            <a href="mailto:agathe@next-impact.digital">agathe@next-impact.digital</a> : la
-            suppression est faite à réception.
-          </p>
-          <p>
-            Enfin, les pages de Sentinelle (analyse, espace abonné) ne chargent{" "}
-            <strong>ni Google Analytics ni Microsoft Clarity</strong> : vous n'y êtes pas
-            mesuré.
-          </p>
-
-          <h2>9. Contact</h2>
+          <h2>8. Contact</h2>
           <p>
             Pour toute question relative à vos données :{" "}
             <a href="mailto:agathe@next-impact.digital">agathe@next-impact.digital</a>.

@@ -81,12 +81,6 @@ export default async function PilotagePage() {
         >
           Prestations et tarifs →
         </Link>
-        <Link
-          href="/admin-cto/pilotage/digests"
-          className="font-mono text-[11px] uppercase tracking-[0.14em] text-foreground underline underline-offset-4 transition-colors hover:text-accent-secondary"
-        >
-          Digests de la semaine →
-        </Link>
       </div>
 
       <InstallationAdmin />

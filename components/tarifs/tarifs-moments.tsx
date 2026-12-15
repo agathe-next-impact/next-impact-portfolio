@@ -4,7 +4,6 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { BlueprintSection, SectionHeading, Separator } from "@/components/aspect/section";
 import { SituationRow } from "@/components/packs/pack-parts";
-import { OFFER_PRICE_LABEL } from "@/lib/sentinelle-offer";
 import { CTO_COMMITMENT, CTO_PATH, CTO_TIERS } from "@/lib/cto-externalise";
 import {
   MAINTENANCE_COMMITMENT,
@@ -31,9 +30,7 @@ import { CTA_CHAUD } from "@/lib/visio-conseil";
 // vérifie.
 //
 // On compte les offres, pas les paliers : le démarrage du suivi est une
-// condition, dite dans le détail de la ligne. Sentinelle n'est plus une ligne :
-// elle est incluse dans le suivi et se vend depuis l'analyse du site. Son prix
-// reste lisible ici, en note, pour le prospect qui vérifie.
+// condition, dite dans le détail de la ligne.
 //
 // Aucun prix recopié ici : chaque ligne lit sa source unique. Contenu FR
 // (locale EN en noindex).
@@ -139,7 +136,7 @@ export function TarifsMoments() {
   const tenir: Row[] = [
     {
       offre: "Suivi et maintenance",
-      detail: `Surveillance, sauvegardes, mises à jour vérifiées, rapport mensuel, veille en continu avec Sentinelle incluse. ${MAINTENANCE_COMMITMENT.fr} Le suivi démarre par un état des lieux : ${MAINTENANCE_ONBOARDING.fr.price}, offert pour un site que j'ai livré.`,
+      detail: `Surveillance, sauvegardes, mises à jour vérifiées, rapport mensuel. ${MAINTENANCE_COMMITMENT.fr} Le suivi démarre par un état des lieux : ${MAINTENANCE_ONBOARDING.fr.price}, offert pour un site que j'ai livré.`,
       prix: prixSuivi,
       href: MAINTENANCE_PATH,
     },
@@ -204,16 +201,9 @@ export function TarifsMoments() {
             Entretenir, <span className="text-accent-secondary">piloter</span>.
           </>
         }
-        description="Les deux abonnements, du plus léger au plus engageant. Tous deux portent une veille en continu, et se suivent dans votre espace en ligne."
+        description="Les deux abonnements, du plus léger au plus engageant. Tous deux se suivent dans votre espace en ligne."
         rows={tenir}
         tone="jet"
-        note={
-          <>
-            Sentinelle, la lettre de veille et les alertes sur les composants de votre site, est incluse dans le
-            suivi et maintenance. Seule, elle se souscrit depuis l&apos;analyse de votre site : {OFFER_PRICE_LABEL},
-            sans engagement.
-          </>
-        }
       />
       <Separator />
       <BlueprintSection innerClassName="px-6 py-14 lg:px-8 lg:py-20">
@@ -223,17 +213,17 @@ export function TarifsMoments() {
             kicker="Par où commencer"
             title={
               <>
-                Vous hésitez ? <span className="text-accent-secondary">Commencez par analyser votre site</span>.
+                Vous hésitez ? <span className="text-accent-secondary">Commencez par situer votre site</span>.
               </>
             }
-            description="Gratuit, deux minutes, aucun accès demandé."
+            description="Des outils gratuits, sans inscription."
           />
           <div className="flex flex-wrap gap-3 lg:shrink-0">
             <a
-              href="/scan"
+              href="/outils"
               className="inline-flex items-center justify-center gap-2 border border-accent-secondary bg-accent-secondary px-6 py-3 font-mono text-sm font-semibold uppercase tracking-[0.14em] text-obsidian no-underline transition-opacity hover:opacity-90"
             >
-              Analysez votre site
+              Essayez les outils gratuits
               <ArrowRight size={14} />
             </a>
             <a

@@ -1,5 +1,16 @@
 # Livrables CTO — l'atelier Notion et son raccordement
 
+> **Note du 2026-12-15 (ADR-048).** Sentinelle est retirée du dépôt : l'espace
+> n'a plus de veille technique, de fiche technique ni de digest hebdomadaire,
+> et la synchro ne provisionne plus rien chez Sentinelle. La veille offerte ne
+> porte plus que la veille personnalisée (Signaux Faibles). À faire à la main :
+> appliquer la migration `0033_retrait_sentinelle` (`npm run db:cto:migrate`,
+> avant de déployer), et, si on le souhaite, supprimer dans Notion les colonnes
+> devenues inutiles : « ID Sentinelle », « Site surveillé » et « Contact veille »
+> (base Clients), « Veille » (base Sites). Une fiche qui garde « Veille
+> technique » cochée dans « Services » le voit signalé au rapport de synchro
+> comme service inconnu, ignoré : décocher l'option, puis la retirer.
+
 Où s'écrivent les livrables de l'offre « Expert technique externalisé »
 (ex-« CTO externalisé », ADR-010 ; identifiants `cto` du code inchangés), et par quel chemin
 ils arrivent dans l'espace client (`app/(cto)/espace-direction`).
@@ -10,7 +21,7 @@ base Clients (création, état, services des accompagnements), la base Personnes
 jointes, Prestations et Paiements (§ 7) —, les lettres de veille, les éditions du
 pipeline « Veilles clients » (§ 8), les audits (§ 9) et les propositions (§ 10). Le Cron
 quotidien est branché (§ 4 de `espace-client-mise-en-place.md`). Procédure
-d'accès, suivi technique, dossier de restitution et digest hebdomadaire :
+d'accès, suivi technique et dossier de restitution :
 `espace-client-mise-en-place.md`.
 
 ---
@@ -130,8 +141,7 @@ accompagnement existant, c'est `suspendu`.
 
 **`À compléter`** (formule) liste ce qui manque à une fiche : `Palier`,
 `Organisation`, une personne, et ce que chaque service coché exige (ID WP
-Umbrella pour Suivi technique, site et contact pour Veille technique, ligne du
-pipeline pour Veille personnalisée). La vue **Onboarding** montre les fiches en
+Umbrella pour Suivi technique, ligne du pipeline pour Veille personnalisée). La vue **Onboarding** montre les fiches en
 préparation ou incomplètes. La synchro ne lit pas cette colonne.
 
 **`ID espace` n'est plus qu'un raccord.** Cette colonne texte servait autrefois
@@ -142,7 +152,7 @@ second. Sur une fiche déjà rattachée, elle est ignorée.
 
 **`Services` compose l'espace.** Colonne à choix multiple : Direction
 technique, Suivi technique, Actions en cours, Veille personnalisée,
-Prestations en cours, Audit, Veille technique. Recopiée dans `cto_clients.services` (valeurs de code,
+Prestations en cours, Audit. Recopiée dans `cto_clients.services` (valeurs de code,
 `SERVICE_CODES` dans `map.ts`), elle décide des entrées de la barre latérale
 (`src/cto/espace/sections.ts`, une entrée peut dépendre de plusieurs
 services). L'accueil, « À traiter », la veille générale et le contact sont
@@ -730,20 +740,17 @@ s'appelle désormais **Pilotage** (et non plus Missions) pour que le mot
 
 Décision du 2026-09-27.
 
-- **Chaque fiche Clients ouvre un espace.** Vue d'ensemble, Missions en cours,
-  Veille technique et Votre accompagnement sont ouvertes à tout client, sans
+- **Chaque fiche Clients ouvre un espace.** Vue d'ensemble, Missions en cours
+  et Votre accompagnement sont ouvertes à tout client, sans
   service à cocher : le suivi des missions et des prestations ne demande pas
   la direction technique. Une entrée vide reste hors de la navigation.
-- **La veille est offerte à l'ouverture de l'espace** : personnalisée (Signaux
-  Faibles) et technique (Sentinelle). Pour un client **récurrent** (Direction
+- **La veille personnalisée (Signaux Faibles) est offerte à l'ouverture de
+  l'espace.** Pour un client **récurrent** (Direction
   technique, Actions en cours, Suivi technique, ou une veille cochée), elle ne
   s'arrête pas. Pour un client **ponctuel** (audit seul, prestation seule,
   rien encore), elle dure **un mois** à compter de la création de
   l'accompagnement (`src/cto/espace/veille-offerte.ts`, testé).
-- **Pendant la veille offerte**, la synchro met en place Sentinelle comme si
-  le service était coché — à condition que « Site surveillé » et « Contact
-  veille » soient renseignés (le rapport le signale sinon).
-- **À la fin du mois** : Sentinelle est désactivée ; les éditions Signaux
+- **À la fin du mois** : les éditions Signaux
   Faibles datées après la fin ne deviennent plus des lettres ; celles déjà
   reçues restent lisibles. Le rapport de synchro rappelle d'**arrêter la
   production dans le pipeline** (fiche organisation), **sans délier** la
@@ -785,8 +792,8 @@ celui des appareils du client).
 grâce) : une section qui n'a rien à montrer sort **tout de suite** de la barre
 latérale et de la synthèse de son groupe, et revient au premier contenu. Cela
 vaut aussi pour Actions (rien à traiter ni à arbitrer), Veille (ni lettre, ni
-digest, ni nouvelle), Missions en cours (aucune prestation), l'état du site
-(aucun relevé WP Umbrella) et la veille technique (aucun export Sentinelle).
+nouvelle), Missions en cours (aucune prestation) et l'état du site (aucun
+relevé WP Umbrella).
 Sa page reste ouverte et listée dans « Votre accompagnement ».
 
 **Colonnes de la fiche Clients**, toutes facultatives :

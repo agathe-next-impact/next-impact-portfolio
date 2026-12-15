@@ -20,7 +20,7 @@ export function FloatingContact() {
   const [activeKey, setActiveKey] = useState<OptionKey | null>(null);
   const [visible, setVisible] = useState(false);
   const [hoveredKey, setHoveredKey] = useState<OptionKey | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const railRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const t = useTranslations("floatingContact");

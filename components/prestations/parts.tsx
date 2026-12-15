@@ -133,7 +133,7 @@ export type Action = {
   href: string;
   /** Lien externe (Calendly) : nouvel onglet. */
   external?: boolean;
-  /** Route hors de app/[locale]/ (ex. /scan) ou ancre : balise <a>, même onglet. */
+  /** Lien simple (ex. /outils) ou ancre : balise <a>, même onglet. */
   plain?: boolean;
 };
 

@@ -30,15 +30,13 @@ const keys = (list: { key: string }[]) => list.map((s) => s.key);
 describe("sections visibles", () => {
   // Ouvertes à tout client depuis le 2026-09-27 : chaque client a un espace, le
   // suivi des missions et prestations ne demande pas la direction technique, et
-  // la veille (technique comprise) est offerte à l'ouverture. Vides, elles
+  // la veille est offerte à l'ouverture. Vides, elles
   // sortent de la navigation (`sectionsSansInformation`), pas de la carte.
   const POUR_TOUS = [
     "tableau",
     "missions",
-    "fiche-technique",
     "agir",
     "veille",
-    "veille-technique",
     "prestations",
     "accompagnement",
   ];
@@ -116,15 +114,10 @@ describe("groupes et synthèses", () => {
   });
 
   it("n'ouvre une synthèse qu'aux groupes de deux entrées ou plus", () => {
-    const groupes = visibleGroups(visibleSections(["direction-technique", "veille-technique"], EMPTY));
+    const groupes = visibleGroups(visibleSections(["direction-technique", "suivi-technique"], EMPTY));
     const synthese = Object.fromEntries(groupes.map((g) => [g.group, g.synthese]));
-    // Votre site compte la fiche technique (offerte) et la cartographie.
-    expect(synthese).toEqual({ missions: true, site: true, agir: false, veille: true, contrats: true });
-  });
-
-  it("range la fiche technique sous Votre site, avec le relevé Sentinelle pour seule condition", () => {
-    const fiche = SECTIONS.find((s) => s.key === "fiche-technique");
-    expect(fiche).toMatchObject({ group: "site", slug: "fiche-technique", label: "Fiche technique" });
+    // Votre site compte l'état du site et la cartographie ; Veille, une seule entrée.
+    expect(synthese).toEqual({ missions: true, site: true, agir: false, veille: false, contrats: true });
   });
 
   it("donne des adresses de synthèse uniques, relues par groupFromSlug", () => {
@@ -238,10 +231,9 @@ describe("sections sans information", () => {
     veille: 0,
     prestations: 0,
     releveSite: false,
-    releveSentinelle: false,
   };
   const sections = visibleSections(
-    ["direction-technique", "audit", "suivi-technique", "veille-technique", "prestations"],
+    ["direction-technique", "audit", "suivi-technique", "prestations"],
     EMPTY,
   );
 
@@ -258,7 +250,6 @@ describe("sections sans information", () => {
         "cartographie",
         "agir",
         "veille",
-        "veille-technique",
         "prestations",
       ]),
     );
@@ -274,11 +265,8 @@ describe("sections sans information", () => {
     expect(vides.has("documents")).toBe(true);
   });
 
-  it("ne juge un site ou une veille technique que sur un relevé réel", () => {
-    const vides = sectionsSansInformation(sections, RIEN);
-    expect(vides.has("site")).toBe(true);
-    expect(vides.has("veille-technique")).toBe(true);
-    expect(vides.has("fiche-technique")).toBe(true);
-    expect(sectionsSansInformation(sections, { ...RIEN, releveSentinelle: true }).has("fiche-technique")).toBe(false);
+  it("ne juge un site que sur un relevé réel", () => {
+    expect(sectionsSansInformation(sections, RIEN).has("site")).toBe(true);
+    expect(sectionsSansInformation(sections, { ...RIEN, releveSite: true }).has("site")).toBe(false);
   });
 });

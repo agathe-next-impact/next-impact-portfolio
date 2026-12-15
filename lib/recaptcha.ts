@@ -10,7 +10,7 @@
 
 const VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify";
 
-export type RecaptchaAction = "contact" | "newsletter" | "send_audit" | "sentinelle_scan";
+export type RecaptchaAction = "contact" | "newsletter" | "send_audit";
 
 export type RecaptchaVerdict =
   | { ok: true; skipped?: boolean; score?: number }

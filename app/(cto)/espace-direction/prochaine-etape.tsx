@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { prochaineEtape, sitePoints, suggestionsMasquees, veilleOfferte } from "@cto/espace";
-import { sentinelleStateFor } from "@cto/sentinelle";
 import { masquerLaSuggestion } from "./actions";
 import { livrableHref } from "./pilotage";
 import { contactHref, type EspaceContext } from "./shell";
@@ -14,25 +13,16 @@ import { BoutonEnvoi } from "../bouton-envoi";
 // pure et testée ; ici, seulement la collecte des faits et la forme.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const JOUR = 86_400_000;
-
 export async function CarteProchaineEtape({ viewer, context }: { viewer: Viewer; context: EspaceContext }) {
   const profil = context.profile;
   const maintenant = new Date();
 
-  const [masquees, sentinelle] = await Promise.all([
-    suggestionsMasquees(viewer.personId),
-    profil.hasSentinelle ? sentinelleStateFor(viewer.clientId) : Promise.resolve(null),
-  ]);
+  const masquees = await suggestionsMasquees(viewer.personId);
 
-  // Les failles d'aujourd'hui : le relevé du site s'il est suivi, sinon les
-  // alertes critiques de la veille technique des trente derniers jours.
+  // Les failles d'aujourd'hui : le relevé du site, s'il est suivi.
   const alertesSite = context.site?.snapshot
     ? sitePoints(context.site.snapshot).filter((point) => point.tone === "alerte").length
     : 0;
-  const alertesVeille = (sentinelle?.data.alerts ?? []).filter(
-    (alerte) => alerte.verdict === "red" && maintenant.getTime() - new Date(alerte.at).getTime() < 30 * JOUR,
-  ).length;
 
   const suggestion = prochaineEtape({
     status: profil.status,
@@ -46,7 +36,7 @@ export async function CarteProchaineEtape({ viewer, context }: { viewer: Viewer;
     ),
     audits: context.items.filter((item) => item.kind === "audit").length,
     arbitrages: context.actions.aArbitrer.length,
-    alertesCritiques: Math.max(alertesSite, alertesVeille),
+    alertesCritiques: alertesSite,
     masquees,
     maintenant,
   });

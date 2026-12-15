@@ -34,8 +34,8 @@ export const CTA_CHAUD = {
 
 /**
  * Le premier bouton (plein) de chaque héros (demande du 2026-09-27) :
- * l'échange gratuit, sur Calendly, ouvert dans un nouvel onglet. L'analyse du
- * site (`/scan`) passe en second bouton, en filet.
+ * l'échange gratuit, sur Calendly, ouvert dans un nouvel onglet. Les outils
+ * gratuits (`/outils`) passent en second bouton, en filet.
  */
 export const CTA_ECHANGE = {
   href: ECHANGE_URL,
@@ -131,7 +131,7 @@ export const OFFERS: ConseilOffer[] = [
         "Votre site vieillit, un devis est sur la table ou une décision vous attend, et vous voulez en parler avant d'engager quoi que ce soit.",
       bullets: [
         "15 minutes en visio, à la date qui vous convient",
-        "Vous exposez votre situation, je vous dis par où commencer : l'analyse du site, l'audit + roadmap ou directement un devis",
+        "Vous exposez votre situation, je vous dis par où commencer : l'audit + roadmap ou directement un devis",
         "Sans engagement et sans paiement",
       ],
     },
@@ -143,7 +143,7 @@ export const OFFERS: ConseilOffer[] = [
         "Your site is aging, a quote is on the table or a decision is waiting, and you want to talk it through before committing to anything.",
       bullets: [
         "15 minutes on a video call, at a time that suits you",
-        "You lay out your situation, I tell you where to start: the site analysis, the audit + roadmap or a quote straight away",
+        "You lay out your situation, I tell you where to start: the audit + roadmap or a quote straight away",
         "No commitment, no payment",
       ],
     },
@@ -242,11 +242,11 @@ export const FAQ: FaqItem[] = [
   {
     fr: {
       q: "Échange de 15 minutes ou audit : par où commencer ?",
-      a: "Par l'échange : il est gratuit et sert à poser la situation. En quinze minutes, je vous dis si l'analyse du site suffit, si la décision mérite un audit + roadmap, ou si l'on peut passer directement au devis. L'audit va au fond : rapport d'audit, préconisations chiffrées et plan par étapes, remis en livrables.",
+      a: "Par l'échange : il est gratuit et sert à poser la situation. En quinze minutes, je vous dis si la décision mérite un audit + roadmap, ou si l'on peut passer directement au devis. L'audit va au fond : rapport d'audit, préconisations chiffrées et plan par étapes, remis en livrables.",
     },
     en: {
       q: "15-minute call or audit: where should I start?",
-      a: "With the call: it is free and lays out the situation. In fifteen minutes, I tell you whether the site analysis is enough, whether the decision deserves an audit + roadmap, or whether we can go straight to a quote. The audit goes deeper: audit report, costed recommendations and a step-by-step plan, handed over as deliverables.",
+      a: "With the call: it is free and lays out the situation. In fifteen minutes, I tell you whether the decision deserves an audit + roadmap, or whether we can go straight to a quote. The audit goes deeper: audit report, costed recommendations and a step-by-step plan, handed over as deliverables.",
     },
   },
   {

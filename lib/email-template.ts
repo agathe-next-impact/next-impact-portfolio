@@ -263,7 +263,7 @@ export function createEmailKit(P: EmailPalette) {
   return { emailKicker, emailH1, emailH2, emailLead, emailParagraph, emailDivider, emailCard, emailKvTable, emailSteps, emailButton, emailCode, emailButtonRow, styleMarkdownForEmail, emailLayout };
 }
 
-/** Kit par défaut : Blueprint sombre (site, Sentinelle, admin). */
+/** Kit par défaut : Blueprint sombre (site, admin). */
 export const {
   emailKicker,
   emailH1,

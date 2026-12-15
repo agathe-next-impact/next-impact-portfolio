@@ -80,8 +80,7 @@ export default function NouveauClientPage() {
         <section>
           <Label>Sites du client</Label>
           <p className="mt-2 max-w-prose font-inter-tight text-xs text-mid-gray">
-            Un site peut être associé sans projet WP Umbrella. Cochez « Veille technique » sur les sites que Sentinelle
-            doit surveiller (le premier coché est le site principal) ; renseignez l&rsquo;ID projet pour le suivi
+            Un site peut être associé sans projet WP Umbrella ; renseignez l&rsquo;ID projet pour le suivi
             technique.
           </p>
           <Panel className="mt-3 divide-y divide-dark-gray p-5">

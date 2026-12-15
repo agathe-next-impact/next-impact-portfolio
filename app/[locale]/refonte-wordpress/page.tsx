@@ -24,15 +24,16 @@ import {
   FORMULES_DUREES,
   HERO_VIDEOS,
   LANDING,
-  RDV_HREF,
   REFONTE_DELAI,
   REFONTE_FAQ,
   REFONTE_PRIX,
   REFONTE_WP,
-  SCAN_HREF,
+  OUTILS_HREF,
+  OUTILS_LABEL,
   formulePrix,
 } from "@/lib/prestations-web"
 import { MAINTENANCE_2026_11_LABEL, MAINTENANCE_PATH } from "@/lib/maintenance-offer"
+import { CTA_ECHANGE } from "@/lib/visio-conseil"
 import { Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
 
@@ -67,8 +68,10 @@ export async function generateMetadata({
 // Revalidate toutes les 24 heures
 export const revalidate = 86400
 
-const ANALYSER = { label: "Analyser mon site", href: SCAN_HREF, plain: true }
-const PARLER = { label: "Parler de ma refonte", href: RDV_HREF, external: true }
+const OUTILS = { label: OUTILS_LABEL, href: OUTILS_HREF, plain: true }
+// Libellé fixe de la charte pour tout bouton vers le Calendly de l'échange
+// (demande d'Agathe du 2026-12-15) : « Échange gratuit », source CTA_ECHANGE.
+const PARLER = { label: CTA_ECHANGE.label.fr, href: CTA_ECHANGE.href, external: true }
 
 // « L'essentiel » : le résumé citable de la page, affiché juste avant la FAQ
 // (ADR-024). Déclaré ici pour que le schéma Service en reprenne les lignes mot
@@ -142,7 +145,8 @@ export default async function RefonteWordpressPage({
       {/* Bloc 1 : héros. Sur-titre = le verbe, h1 = le nom de l'offre (demande
           d'Agathe du 2026-11-21) ; l'ancien titre, la promesse, passe en
           sous-titre. La vidéo en colonne droite, la ligne de prix sous le
-          sous-titre ; l'analyse du site en bouton principal. Sans descriptif
+          sous-titre ; l'échange gratuit en premier (charte, ADR-028, demande
+          d'Agathe du 2026-12-15), les outils gratuits ensuite. Sans descriptif
           depuis le 2026-11-22 (demande d'Agathe). */}
       <PageHero
         index="№ 01"
@@ -157,8 +161,8 @@ export default async function RefonteWordpressPage({
         backdrop={<BlueprintGrid />}
         actions={
           <>
-            <BoutonAction action={ANALYSER} primary />
-            <BoutonAction action={PARLER} />
+            <BoutonAction action={PARLER} primary />
+            <BoutonAction action={OUTILS} />
           </>
         }
         aside={<HeroVideo src={HERO_VIDEOS.refonte.src} label={HERO_VIDEOS.refonte.label} />}
@@ -282,8 +286,8 @@ export default async function RefonteWordpressPage({
       <Separator />
 
       <AppelFinal
-        titre={<TitreDeuxLignes bleu="Commencez par l'état des lieux :" encre="une adresse, un rapport, aucun accès demandé." />}
-        primary={ANALYSER}
+        titre={<TitreDeuxLignes bleu="Commencez par situer votre site :" encre="des outils gratuits, sans inscription." />}
+        primary={OUTILS}
         secondary={PARLER}
         croise={{
           texte: "Vous lancez un nouveau projet ?",

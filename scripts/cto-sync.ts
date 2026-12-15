@@ -59,14 +59,6 @@ function printReport(report: SyncReport): void {
       : `  dont éditions du pipeline de veille : ${l.editions}`,
   );
 
-  const v = report.veilleTechnique;
-  if (v) {
-    console.log(
-      `\n  veille technique (Sentinelle) : ${v.sent} demande(s) envoyée(s), ${v.created} client(s) créé(s) ou relié(s), ` +
-        `${v.deactivated} désactivé(s), ${v.unchanged} inchangé(s), ${v.failed} échec(s)`,
-    );
-  }
-
   // Ce qui touche un accès ou un rattachement d'abord : c'est ce qui demande
   // un geste dans l'atelier. Le reste suit, sans le redire.
   const autres = report.warnings.filter((warning) => !report.alerts.includes(warning));

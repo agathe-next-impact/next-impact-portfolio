@@ -4,6 +4,7 @@ import { compileMDX } from "next-mdx-remote/rsc"
 import remarkGfm from "remark-gfm"
 import { getBlogPost, getBlogPosts, hasEnglishBlogPost } from "@/lib/blog"
 import { BlogLayout } from "@/components/blog/BlogLayout"
+import { BlogImage } from "@/components/blog/BlogImage"
 import { ArticleCallout } from "@/components/articles/ArticleCallout"
 import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/json-ld"
 import { ReadingProgress } from "@/components/ui/reading-progress"
@@ -50,6 +51,8 @@ const mdxComponents = {
   h2: BlogH2,
   h3: BlogH3,
   table: BlogTable,
+  img: BlogImage,
+  BlogImage,
   Callout: ArticleCallout,
 }
 

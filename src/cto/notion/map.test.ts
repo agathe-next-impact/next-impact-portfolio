@@ -278,7 +278,7 @@ describe("dates d'ouverture des services", () => {
   const maintenant = new Date("2026-09-27T08:00:00Z");
 
   it("garde la date d'un service déjà vu, date un nouveau, oublie un décoché", () => {
-    const avant = { actions: "2026-06-01T00:00:00.000Z", "veille-technique": "2026-07-01T00:00:00.000Z" };
+    const avant = { actions: "2026-06-01T00:00:00.000Z", audit: "2026-07-01T00:00:00.000Z" };
     expect(servicesOuverts(["actions", "prestations"], avant, maintenant)).toEqual({
       actions: "2026-06-01T00:00:00.000Z",
       prestations: "2026-09-27T08:00:00.000Z",

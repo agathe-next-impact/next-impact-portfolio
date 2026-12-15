@@ -111,8 +111,8 @@ const MAINTENANCE_OFFER = (locale: SchemaLocale) =>
     name: locale === "en" ? "Care and maintenance" : "Suivi et maintenance",
     description:
       locale === "en"
-        ? "Monitoring, backups, checked updates and a report every month in your online workspace. Two tiers, a price grid by type of site, continuous watch with Sentinelle included."
-        : "Surveillance, sauvegardes, mises à jour vérifiées et rapport chaque mois dans votre espace en ligne. Deux paliers, une grille par type de site, veille en continu avec Sentinelle incluse.",
+        ? "Monitoring, backups, checked updates and a report every month in your online workspace. Two tiers, a price grid by type of site."
+        : "Surveillance, sauvegardes, mises à jour vérifiées et rapport chaque mois dans votre espace en ligne. Deux paliers, une grille par type de site.",
     priceCurrency: MAINTENANCE_PRICE_CURRENCY,
     priceSpecification: {
       "@type": "UnitPriceSpecification",
@@ -177,8 +177,7 @@ const AUDIT = conseilOffer("architecture-projet-ia");
  * portent leur nom et leur nom technique, lus dans lib/trajectoires.ts
  * (ADR-014). La veille technique et stratégique, caractéristique de toutes les
  * offres, y figure sous son nom (lib/situations.ts). Le suivi et maintenance
- * n'y figure qu'une fois ses prix validés ; Sentinelle, hors catalogue, n'y
- * figure pas. Un pack n'est pas un type de service : il n'y figure pas.
+ * n'y figure qu'une fois ses prix validés. Un pack n'est pas un type de service : il n'y figure pas.
  */
 const SERVICE_TYPES: string[] = [
   // Diagnostiquer
@@ -203,8 +202,7 @@ const SERVICE_TYPES: string[] = [
 /**
  * Catalogue d'offres de l'entité : les lignes du catalogue de la charte (§1),
  * dans l'ordre des trois moments, Diagnostiquer, Évoluer, Gérer (ADR-013).
- * Sentinelle n'y figure pas : hors catalogue, elle garde le schéma propre à sa
- * page /sentinelle. Le suivi et maintenance n'y entre qu'avec
+ * Le suivi et maintenance n'y entre qu'avec
  * MAINTENANCE_PRIX_VALIDES (lib/maintenance-offer.ts).
  * Déclaré UNE SEULE FOIS : le `hasOfferCatalog` de ContactPage et le nœud
  * autonome de /tarifs (OfferCatalogJsonLd) le réutilisent, donc un seul endroit
@@ -283,9 +281,6 @@ const OFFER_CATALOG = (locale: SchemaLocale) => {
         };
       }),
       // Gérer : les deux abonnements, du plus léger au plus engageant.
-      // Sentinelle n'est plus déclarée ici (ADR-013) : hors catalogue, elle se
-      // vend depuis le rapport de l'analyse du site et garde le schéma de sa
-      // page /sentinelle.
       ...(MAINTENANCE_PRIX_VALIDES ? [MAINTENANCE_OFFER(locale)] : []),
       CTO_OFFER(locale),
     ],
@@ -598,7 +593,7 @@ export function ServiceJsonLd({
   offer?: {
     /** Plancher, quand la page écrit « à partir de ». */
     minPrice?: number;
-    /** Montant exact affiché (ex. Sentinelle 19 €/mois, audit 650 €). */
+    /** Montant exact affiché (ex. audit 650 €). */
     price?: number;
     priceCurrency?: string;
     billingUnitCode?: string;

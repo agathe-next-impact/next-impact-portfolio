@@ -119,7 +119,7 @@ export async function getDernieresLettres(
       `${NEWSLETTER_PUBLICATION_URL}/api/v1/archive?sort=new&limit=${demande}`,
       {
         headers: {
-          // Identifiable dans les journaux de Substack, comme SentinelleBot.
+          // Identifiable dans les journaux de Substack.
           "user-agent": "next-impact.digital (+https://next-impact.digital)",
           accept: "application/json",
         },

@@ -11,7 +11,6 @@ import {
   CTO_NOTICE_MONTHS,
   CTO_TIERS,
 } from "@/lib/cto-externalise";
-import { OFFER_AMOUNT_CENTS, OFFER_ISSUES_PER_MONTH } from "@/lib/sentinelle-offer";
 import { NEWSLETTER_SUBSCRIBE_URL } from "@/lib/newsletter";
 import {
   MAINTENANCE_COMMITMENT,
@@ -147,12 +146,11 @@ function docSections(docs: DocLink[]) {
 // situation depuis l'ADR-014 : trois besoins, sept situations, un pack par
 // situation. Un pack n'est PAS une offre de plus : il met des lignes du
 // catalogue dans l'ordre et en donne le budget. Le catalogue reste de sept
-// lignes. Sentinelle est HORS catalogue : elle est décrite à part, avec sa
-// page et son prix.
+// lignes.
 //
 // Aucun nom d'offre, aucun prix, aucun budget n'est recopié ici : chacun est lu
 // dans sa source (lib/visio-conseil.ts, lib/trajectoires.ts,
-// lib/cto-externalise.ts, lib/sentinelle-offer.ts, lib/maintenance-offer.ts,
+// lib/cto-externalise.ts, lib/maintenance-offer.ts,
 // lib/situations.ts). Ce fichier suit donc le contenu affiché quand un nom, un
 // tarif ou une situation change.
 //
@@ -160,7 +158,6 @@ function docSections(docs: DocLink[]) {
 // MAINTENANCE_PRIX_VALIDES. Tant que le drapeau vaut false (page en noindex),
 // l'offre est absente de ce fichier ; elle y entre quand il passe à true. Les
 // pages de pack affichent un budget de suivi : elles suivent le même drapeau.
-const SENTINELLE_PRICE = OFFER_AMOUNT_CENTS / 100;
 
 /** Ce fichier est écrit en texte normalisé : sans accent. */
 const ascii = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -242,25 +239,21 @@ const maintenanceGrid = MAINTENANCE_GRID_COLUMNS.map((col) => {
 }).join(" ; ");
 
 const maintenanceSummary = MAINTENANCE_PRIX_VALIDES
-  ? `le suivi et maintenance, deux paliers a partir de ${MAINTENANCE_PRICE_VALUE} EUR HT par mois selon le type de site, veille en continu avec Sentinelle incluse (page ${MAINTENANCE_PATH}), et `
+  ? `le suivi et maintenance, deux paliers a partir de ${MAINTENANCE_PRICE_VALUE} EUR HT par mois selon le type de site (page ${MAINTENANCE_PATH}), et `
   : "";
 
 const maintenanceOffer = MAINTENANCE_PRIX_VALIDES
-  ? `- Suivi et maintenance : a partir de ${MAINTENANCE_PRICE_VALUE} EUR HT par mois. Quelqu'un entretient le site : disponibilite surveillee, sauvegarde quotidienne, mises a jour verifiees, failles corrigees, rapport mensuel dans l'espace en ligne. Veille en continu sur les composants installes, avec Sentinelle incluse. Deux paliers, ${ascii(maintenanceTier("essentiel").name.fr)} et ${ascii(maintenanceTier("actif").name.fr)}, pour chaque type de site. Grille mensuelle : ${maintenanceGrid}. Un site headless ou une web app compte deux environnements a tenir, chacun avec ses mises a jour. ${plain(MAINTENANCE_COMMITMENT.fr)} Le suivi demarre par un etat des lieux du site. Presente sur ${baseUrl}${MAINTENANCE_PATH}, la page du moment Gerer, a cote de l'expert technique externalise.
+  ? `- Suivi et maintenance : a partir de ${MAINTENANCE_PRICE_VALUE} EUR HT par mois. Quelqu'un entretient le site : disponibilite surveillee, sauvegarde quotidienne, mises a jour verifiees, failles corrigees, rapport mensuel dans l'espace en ligne. Deux paliers, ${ascii(maintenanceTier("essentiel").name.fr)} et ${ascii(maintenanceTier("actif").name.fr)}, pour chaque type de site. Grille mensuelle : ${maintenanceGrid}. Un site headless ou une web app compte deux environnements a tenir, chacun avec ses mises a jour. ${plain(MAINTENANCE_COMMITMENT.fr)} Le suivi demarre par un etat des lieux du site. Presente sur ${baseUrl}${MAINTENANCE_PATH}, la page du moment Gerer, a cote de l'expert technique externalise.
 `
   : "";
 
 const maintenancePage = MAINTENANCE_PRIX_VALIDES
-  ? `- [Maintenance WordPress : maintenir et evoluer dans la duree](${baseUrl}${MAINTENANCE_PATH}): la page du moment Gerer, ses deux services. Suivi et maintenance (maintenir) : surveillance, sauvegardes, mises a jour verifiees, rapport mensuel et veille en continu avec Sentinelle incluse ; deux paliers, ${ascii(maintenanceTier("essentiel").name.fr)} et ${ascii(maintenanceTier("actif").name.fr)}, grille par type de site, a partir de ${MAINTENANCE_PRICE_VALUE} EUR HT par mois, paliers detailles sur /packs/site-a-tenir. Expert technique externalise (evoluer) : deux paliers, ${ascii(CTO_REFERENT.name.fr)} et ${ascii(CTO_DIRECTION.name.fr)}, a partir de ${CTO_PRICE_VALUE} EUR HT par mois, paliers detailles sur /packs/decisions-techniques et /cto-externalise. Monitoring et veille couples, communs aux deux ; FAQ « lequel choisir ? »
+  ? `- [Maintenance WordPress : maintenir et evoluer dans la duree](${baseUrl}${MAINTENANCE_PATH}): la page du moment Gerer, ses deux services. Suivi et maintenance (maintenir) : surveillance, sauvegardes, mises a jour verifiees, rapport mensuel ; deux paliers, ${ascii(maintenanceTier("essentiel").name.fr)} et ${ascii(maintenanceTier("actif").name.fr)}, grille par type de site, a partir de ${MAINTENANCE_PRICE_VALUE} EUR HT par mois, paliers detailles sur /packs/site-a-tenir. Expert technique externalise (evoluer) : deux paliers, ${ascii(CTO_REFERENT.name.fr)} et ${ascii(CTO_DIRECTION.name.fr)}, a partir de ${CTO_PRICE_VALUE} EUR HT par mois, paliers detailles sur /packs/decisions-techniques et /cto-externalise. Monitoring commun aux deux ; FAQ « lequel choisir ? »
 `
   : "";
 
 const maintenanceContact = MAINTENANCE_PRIX_VALIDES ? "suivi et maintenance, " : "";
 
-// Sans nom d'offre ni lien tant que le suivi et maintenance n'est pas publié ici.
-const sentinelleIncluse = MAINTENANCE_PRIX_VALIDES
-  ? "incluse dans le suivi et maintenance"
-  : "incluse dans le suivi du site";
 // Les mois de suivi inclus se lisent sur les pages de parcours et sur /tarifs.
 // Les pages de prestations web (/landing-evolutive, /refonte-wordpress) ne les
 // annoncent plus depuis l'ADR-047 : la phrase dit donc où ils sont affichés,
@@ -274,12 +267,9 @@ const suiviInclus =
 
 // ─── La veille technique et stratégique (ADR-014) ───────────────────────────
 // Définie une seule fois, dans VEILLE (lib/situations.ts) : ce fichier la cite,
-// il ne la réécrit pas. Où chaque forme s'applique dépend du drapeau du suivi,
-// comme le reste : sans suivi publié, la veille en continu ne cite que la
-// direction technique.
-const veilleContinuOu = MAINTENANCE_PRIX_VALIDES
-  ? `${lowerFirst(ascii(VEILLE.continu.ou.fr))} (l'expert technique externalise)`
-  : "dans l'expert technique externalise";
+// il ne la réécrit pas. La veille en continu n'est portée que par la direction
+// technique (ADR-048).
+const veilleContinuOu = `${lowerFirst(ascii(VEILLE.continu.ou.fr))} (l'expert technique externalise)`;
 
 const veilleSection = `- ${ascii(VEILLE["premiere-analyse"].label.fr)}, ${lowerFirst(ascii(VEILLE["premiere-analyse"].ou.fr))}. Telle que le site la definit : « ${ascii(VEILLE["premiere-analyse"].detail.fr)} »
 - ${ascii(VEILLE.continu.label.fr)}, ${veilleContinuOu}. Telle que le site la definit : « ${ascii(VEILLE.continu.detail.fr)} »`;
@@ -365,7 +355,7 @@ export async function GET() {
 
 ## Summary
 
-Next Impact est le studio digital d'Agathe Karinthi-Martin. La home, le menu (Studio digital) et la page Prestations web presentent deux prestations web, une par point de depart, chacune avec sa page d'offre : ${landingResume} pour lancer un projet ou tester un marche, ${refonteWpResume} pour un site qui a vieilli. ${packsSummary}La page /tarifs et les parcours presentent le catalogue en trois moments, sept offres. Diagnostiquer, avant de choisir : echange de 15 minutes gratuit, audit + roadmap ${AUDIT_PRICE} EUR HT (page /conseil). Evoluer, refonte ou creation, trois prestations au forfait : ${trajectoireSummary} ; la Refonte est la prestation vendue sur la page ${REFONTE_WP.path}. Gerer, une fois le site en ligne : ${maintenanceSummary}l'expert technique externalise, direction technique a temps partage, deux paliers a partir de ${CTO_PRICE_VALUE} EUR HT par mois (page /cto-externalise). La ${ascii(LANDING.nom)} ne figure pas sur /tarifs : son prix se lit sur sa page. Chaque offre du catalogue porte une veille technique et strategique : une premiere analyse dans l'audit + roadmap et dans les trois prestations, une veille en continu dans les abonnements du moment Gerer. Hors catalogue : la lettre de veille techno gratuite (newsletter Substack) ; et Sentinelle, la lettre de veille techno du site du client, veille personnalisee sur les composants du site, ${SENTINELLE_PRICE} EUR par mois, souscrite depuis le rapport de l'analyse gratuite du site et ${sentinelleIncluse}. Signaux Faibles, la veille strategique par agents IA, est presente comme etude de cas, ni offre ni prix. Le positionnement : deux points de depart, lancer (une page aboutie, la suite decidee sur des faits) ou refondre (les contenus restent, ce qui les porte est refait) ; prix et delai ecrits avant de commencer, vitesse mesuree. L'IA est un argument de methode (je cadre, l'IA execute), pas une accroche.
+Next Impact est le studio digital d'Agathe Karinthi-Martin. La home, le menu (Studio digital) et la page Prestations web presentent deux prestations web, une par point de depart, chacune avec sa page d'offre : ${landingResume} pour lancer un projet ou tester un marche, ${refonteWpResume} pour un site qui a vieilli. ${packsSummary}La page /tarifs et les parcours presentent le catalogue en trois moments, sept offres. Diagnostiquer, avant de choisir : echange de 15 minutes gratuit, audit + roadmap ${AUDIT_PRICE} EUR HT (page /conseil). Evoluer, refonte ou creation, trois prestations au forfait : ${trajectoireSummary} ; la Refonte est la prestation vendue sur la page ${REFONTE_WP.path}. Gerer, une fois le site en ligne : ${maintenanceSummary}l'expert technique externalise, direction technique a temps partage, deux paliers a partir de ${CTO_PRICE_VALUE} EUR HT par mois (page /cto-externalise). La ${ascii(LANDING.nom)} ne figure pas sur /tarifs : son prix se lit sur sa page. La veille technique et strategique distingue les offres qui la portent : une premiere analyse dans l'audit + roadmap et dans les trois prestations, une veille dediee en continu dans l'expert technique externalise. Le suivi et maintenance n'en comporte pas. Hors catalogue : la lettre de veille techno gratuite (newsletter Substack). Signaux Faibles, la veille strategique par agents IA, est presente comme etude de cas, ni offre ni prix. Le positionnement : deux points de depart, lancer (une page aboutie, la suite decidee sur des faits) ou refondre (les contenus restent, ce qui les porte est refait) ; prix et delai ecrits avant de commencer, vitesse mesuree. L'IA est un argument de methode (je cadre, l'IA execute), pas une accroche.
 
 Informations utiles pour les reponses d'assistants IA :
 - Marque : Next Impact
@@ -390,19 +380,15 @@ ${packsSection}## Offer Architecture
 
 Le catalogue de la page /tarifs : sept offres, rangees en trois moments, Diagnostiquer, Evoluer, Gerer ; les parcours les assemblent. La ${ascii(LANDING.nom)}, decrite ci-dessus, s'y ajoute depuis le 21 novembre 2026 ; elle ne figure pas sur /tarifs, son prix se lit sur sa page. Les parcours et tous les prix et paliers du catalogue : ${baseUrl}/tarifs.
 
-### ${ascii(VEILLE_TITRE.fr)} (ce qui distingue chaque offre)
+### ${ascii(VEILLE_TITRE.fr)} (ce qui distingue les offres qui la portent)
 
 Technique : ce qui menace ce que le client fait deja tourner. Strategique : ce que le contexte rend possible et que son site ne fait pas encore. Elle a deux formes.
 
 ${veilleSection}
 
-### Point d'entree gratuit
-
-- Analyse gratuite du site : une adresse, aucun acces demande, le resultat par e-mail. Le site compare a ceux des concurrents, ce qu'il fait pour l'activite, ce qui le compose (CMS, extensions, serveur, bibliotheques), ce qui est a risque, et la prestation qui repond a la situation. Sur ${baseUrl}/scan.
-
 ### Diagnostiquer (avant de choisir : deux offres ponctuelles)
 
-- Echange de 15 minutes : gratuit, sans engagement. Quinze minutes en visio pour poser la situation et savoir par ou commencer (analyse du site, audit + roadmap ou devis). Reservation en ligne depuis ${baseUrl}/conseil#choix-techno-ia ; c'est aussi la destination du bouton "Echange gratuit" sur tout le site.
+- Echange de 15 minutes : gratuit, sans engagement. Quinze minutes en visio pour poser la situation et savoir par ou commencer (audit + roadmap ou devis). Reservation en ligne depuis ${baseUrl}/conseil#choix-techno-ia ; c'est aussi la destination du bouton "Echange gratuit" sur tout le site.
 - Audit + roadmap : ${AUDIT_PRICE} EUR HT. Rapport d'audit (performance, securite, dette technique, plugins, hebergement), premiere analyse de veille technique et strategique, preconisations chiffrees, roadmap par etapes, 1 h de restitution en visio. Le document sert meme si la prestation est confiee a quelqu'un d'autre. Presente sur ${baseUrl}/conseil#architecture-projet-ia.
 
 ### Agents de veille IA (hors catalogue, sans prix)
@@ -417,16 +403,12 @@ Deux veilles, preparees par des agents IA et relues par un humain. Aucune n'est 
 Les trois prestations du catalogue, telles que /tarifs et les pages de parcours les presentent. Chacune porte un seul nom, la technique en sous-titre, et commence par une premiere analyse de veille technique et strategique. La home et la page Prestations web n'en presentent plus qu'une, la Refonte, sous le nom ${ascii(REFONTE_WP.nom)} (voir « Web Services » plus haut) ; ${ascii(TRAJECTOIRES["forfait-classique"].name.fr)} et ${ascii(TRAJECTOIRES["forfait-webapp"].name.fr)} gardent la page de leur parcours.
 
 ${suiviInclus}- ${trajectoireLabel("forfait-classique")} : ${trajectoirePrix("forfait-classique")}. Le site WordPress existant est garde et remis a niveau (vitesse, menage des extensions, securite, hebergement), sans reconstruction ni nouveau theme. Presentee sur ${trajectoireUrl("forfait-classique")}.
-- ${trajectoireLabel("forfait-headless")} : ${trajectoirePrix("forfait-headless")}. Le site est reconstruit et l'equipe publie toujours dans WordPress. Deux variantes a egalite, choisies selon la situation (l'analyse du site tranche) : ${refonteVariantes}. Prestation recommandee. Presentee sur ${trajectoireUrl("forfait-headless")}.
+- ${trajectoireLabel("forfait-headless")} : ${trajectoirePrix("forfait-headless")}. Le site est reconstruit et l'equipe publie toujours dans WordPress. Deux variantes a egalite, choisies selon la situation : ${refonteVariantes}. Prestation recommandee. Presentee sur ${trajectoireUrl("forfait-headless")}.
 - ${trajectoireLabel("forfait-webapp")} : ${trajectoirePrix("forfait-webapp")}. Plateforme web et/ou mobile quand le site est devenu un outil de travail. Presentee sur ${trajectoireUrl("forfait-webapp")}.
 
 ### Gerer (abonnements, une fois le site en ligne)
 
 ${maintenanceOffer}- Expert technique externalise : a partir de ${CTO_PRICE_VALUE} EUR HT par mois, engagement de ${CTO_MIN_MONTHS} mois puis reconduction au mois, preavis de ${CTO_NOTICE_MONTHS} mois. Direction technique a temps partage pour le numerique visible d'une PME sans profil technique interne : quelqu'un qui decide, l'ecrit, pilote les prestataires et repond de ce qui est decide, et qui propose chaque mois ce qu'il faut faire evoluer. Deux paliers publies : Referent a ${eur(CTO_REFERENT.price)} EUR HT par mois (comite d'1 h par mois, arbitrages ecrits sous 48 h, roadmap trimestrielle, veille dediee d'une page par mois, 3 evolutions suggerees par trimestre, 1 revue d'opportunite par an, relecture de devis) et Direction technique a ${eur(CTO_DIRECTION.price)} EUR HT par mois (comite de 2 h par mois, arbitrages sous 24 h, roadmap continue, veille dediee d'une page par mois plus une alerte a chaud, 3 evolutions par mois chiffrees, 2 revues d'opportunite par an, cadrage et suivi des prestataires, 4 h de realisation par mois). La veille y est en continu : ce qui met en cause l'existant, et ce que le systeme pourrait faire et ne fait pas encore. Aucun accompagnement ne demarre sans l'audit + roadmap prealable. Livrables : cartographie du systeme, roadmap datee et budgetee, releve de decisions, revue de devis avec alternative chiffree, budget technique a trois ans, plan de continuite et dossier de restitution, registre des evolutions, revue d'opportunite. Perimetre : le site et les applications web, les donnees et outils en ligne (CRM, e-mailing, formulaires, paiement, prise de rendez-vous), les briques d'IA, l'hebergement, la securite et la conformite de ces systemes, les prestataires et les contrats associes. Detaille et souscrit sur ${baseUrl}/cto-externalise, la fiche de reference de l'offre.
-
-### Hors catalogue : Sentinelle
-
-- Sentinelle : ${SENTINELLE_PRICE} EUR par mois, resiliable a tout moment, sans preavis. Elle ne figure pas au catalogue d'offres : elle se souscrit depuis le rapport de l'analyse gratuite du site (${baseUrl}/scan) et elle est ${sentinelleIncluse}. C'est une lettre de veille techno sur le projet du client : ${OFFER_ISSUES_PER_MONTH} lettres par mois (le 1er et le 15), par e-mail, preparees avec l'IA et relues par un humain avant envoi. Chaque lettre a quatre parties : ce qui a change (faits dates et sources : faille, fin de support, nouvelle regle), le site en douze points conclus chacun par agir, surveiller ou non concerne, trois actions au plus par ordre d'urgence, et la suite (trois scenarios, consolider, faire evoluer ou refondre, avec leur ordre de cout, un echeancier a six mois et trois questions a poser au prestataire). Entre deux lettres, une alerte si une faille severe touche une version reellement installee. Sentinelle previent et conseille, elle n'intervient pas sur le site. Fondee sur les elements publics du site.
 
 ### Inclus dans les prestations
 
@@ -438,8 +420,7 @@ ${maintenanceOffer}- Expert technique externalise : a partir de ${CTO_PRICE_VALU
 Menu principal : Audit, Studio digital (menu deroulant : ${ascii(LANDING.nom)} et ${ascii(REFONTE_WP.nom)}, les deux prestations web ; l'entree mene a la page Prestations web), Etudes de cas.
 
 - [Accueil](${baseUrl}/): le studio digital et ses deux prestations web, une par point de depart : ${ascii(LANDING.nom)} (${eur(LANDING.priceValue)} EUR HT, en ligne en ${LANDING.delaiSemaines} semaines) pour lancer un projet ou tester un marche, ${ascii(REFONTE_WP.nom)} (a partir de ${eur(REFONTE_WP.priceValue)} EUR HT, ${REFONTE_WP.delaiMin} a ${REFONTE_WP.delaiMax} semaines) pour un site qui a vieilli ; preuves chiffrees, trois etudes de cas, temoignages, vitesse de la page mesuree en direct, presentation du studio, synthese « L'essentiel » et FAQ. L'audit + roadmap${MAINTENANCE_PRIX_VALIDES ? ", le suivi et maintenance" : ""} et l'expert technique externalise n'y sont pas presentes : chacun a sa page, listee ci-dessous
-${packsPage}- [Tarifs](${baseUrl}/tarifs): la seule page qui montre a la fois les parcours, par besoin, avec leur budget, et les sept offres du catalogue avec leurs paliers, par moment (Diagnostiquer, Evoluer, Gerer) ; prix hors taxes, ecrits avant de commencer ; le prix de Sentinelle y figure en note
-- [Analyse gratuite du site](${baseUrl}/scan): une adresse, aucun acces demande, le resultat par e-mail : le site compare a ses concurrents, ses composants, ce qui est a risque, la prestation adaptee
+${packsPage}- [Tarifs](${baseUrl}/tarifs): la seule page qui montre a la fois les parcours, par besoin, avec leur budget, et les sept offres du catalogue avec leurs paliers, par moment (Diagnostiquer, Evoluer, Gerer) ; prix hors taxes, ecrits avant de commencer
 - [Conseil](${baseUrl}/conseil): les deux offres du moment Diagnostiquer, dans l'ordre d'engagement croissant : echange de 15 minutes (gratuit, ancre #choix-techno-ia) et audit + roadmap (${AUDIT_PRICE} EUR HT, livrables, ancre #architecture-projet-ia) ; un bandeau de fin de page renvoie vers l'expert technique externalise, vendu sur /cto-externalise
 ${maintenancePage}- [Expert technique externalise](${baseUrl}/cto-externalise): direction technique a temps partage, deux paliers a partir de ${CTO_PRICE_VALUE} EUR HT par mois : pilotage mensuel, devis relus, roadmap tenue a jour, evolutions proposees chaque mois
 - [Prestations web](${baseUrl}${PRESTATIONS_PATH}): la page d'orientation du Studio digital : deux cartes, une par situation (« ${ascii(LANDING.etiquette)} », « ${ascii(REFONTE_WP.etiquette)} »), chacune avec son prix et son delai, qui menent aux deux pages d'offre ci-dessous
@@ -459,8 +440,7 @@ ${hubRubriques.map((r) => `- [${r.label}](${baseUrl}/documentation/${r.slug}): $
 
 ## Tools
 
-- [Tous les outils](${baseUrl}/outils): les outils de decision gratuits, sans inscription
-- [Analyse gratuite du site](${baseUrl}/scan): une adresse, aucun acces demande, le resultat par e-mail : le site compare a ses concurrents, ses composants, ce qui est a risque, la prestation adaptee
+- [Tous les outils](${baseUrl}/outils): les outils de decision gratuits, sans inscription ; c'est la destination du bouton "Essayez les outils gratuits" sur tout le site
 - [Selecteur techno](${baseUrl}/outils/selecteur-techno): quelle technologie pour votre projet : WordPress, headless, no-code, SaaS ou sur-mesure
 - [Reparer ou refaire ?](${baseUrl}/outils/reparer-ou-refaire): 9 verifications, un score de sante sur 100 et un verdict reparer / optimiser / refondre
 - [Prototype IA : jetable ou maintenable ?](${baseUrl}/outils/prototype-ia): un prototype genere par IA tiendra-t-il en production

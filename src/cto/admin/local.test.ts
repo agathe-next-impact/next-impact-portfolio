@@ -18,9 +18,9 @@ describe("adresse de site", () => {
 
 describe("services", () => {
   it("ne garde que les services connus, sans doublon, dans l'ordre du catalogue", () => {
-    expect(lireServices(["veille-technique", "inconnu", "audit", "veille-technique", "direction-technique"])).toEqual([
+    expect(lireServices(["veille-personnalisee", "inconnu", "audit", "veille-personnalisee", "direction-technique"])).toEqual([
       "direction-technique",
-      "veille-technique",
+      "veille-personnalisee",
       "audit",
     ]);
     expect(lireServices([])).toEqual([]);
@@ -34,13 +34,12 @@ describe("services", () => {
 
 describe("site saisi", () => {
   it("normalise l'adresse, nomme le site d'après son hôte et lit l'ID projet", () => {
-    expect(validerSite({ url: "lesdoleances.fr", wpUmbrellaProjectId: "156490", watch: true })).toEqual({
+    expect(validerSite({ url: "lesdoleances.fr", wpUmbrellaProjectId: "156490" })).toEqual({
       ok: true,
       value: {
         name: "lesdoleances.fr",
         url: "https://lesdoleances.fr",
         wpUmbrellaProjectId: 156490,
-        watch: true,
         suiviFormule: null,
         sansSuivi: false,
       },
@@ -67,7 +66,7 @@ describe("nouveau client", () => {
       ...base,
       tier: "referent",
       services: ["suivi-technique", "x"],
-      sites: [{ url: "cafecitoyen.art", watch: true }, { url: "", name: "" }],
+      sites: [{ url: "cafecitoyen.art" }, { url: "", name: "" }],
     });
     expect(r).toMatchObject({
       ok: true,
@@ -94,10 +93,10 @@ describe("nouveau client", () => {
 });
 
 describe("services sans site pour les honorer", () => {
-  it("signale la veille sans site coché et le suivi sans ID WP Umbrella", () => {
-    const sites = [{ url: "https://a.fr", watch: false, wpUmbrellaProjectId: null }];
-    expect(manquesDeSite(["veille-technique", "suivi-technique"], sites)).toHaveLength(2);
+  it("signale le suivi sans ID WP Umbrella", () => {
+    const sites = [{ url: "https://a.fr", wpUmbrellaProjectId: null }];
+    expect(manquesDeSite(["suivi-technique"], sites)).toHaveLength(1);
     expect(manquesDeSite(["audit"], sites)).toEqual([]);
-    expect(manquesDeSite(["veille-technique", "suivi-technique"], [{ url: "https://a.fr", watch: true, wpUmbrellaProjectId: 4 }])).toEqual([]);
+    expect(manquesDeSite(["suivi-technique"], [{ url: "https://a.fr", wpUmbrellaProjectId: 4 }])).toEqual([]);
   });
 });

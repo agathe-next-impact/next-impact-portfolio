@@ -31,9 +31,7 @@ import {
   type SectionGroup,
   type SectionKey,
 } from "@cto/espace";
-import { digestsForClient } from "@cto/digest";
 import { lettersForClient } from "@cto/letters";
-import { sentinelleStateFor } from "@cto/sentinelle";
 import { siteStatesFor, type SiteState } from "@cto/site";
 import { BasculeTheme } from "./bascule-theme";
 import { auditPath, nouveaute, sortRecentFirst } from "./livrables";
@@ -121,23 +119,20 @@ export async function loadEspace(viewer: Viewer): Promise<EspaceContext> {
     propositions: count("proposition"),
     apercus: count("apercu"),
     site: profile.hasSite,
-    sentinelle: profile.hasSentinelle,
   };
   const sections = visibleSections(profile.services, contents);
 
   const ouverte = (key: SectionKey) => sections.some((section) => section.key === key);
-  const [sites, prestations, lettres, digests, sentinelle] = await Promise.all([
+  const [sites, prestations, lettres] = await Promise.all([
     ouverte("site") ? siteStatesFor(viewer.clientId) : [],
     // Les prestations signées sont des missions comme les chantiers : elles
     // entrent dans le pilotage (cartes, frise, retards) dès que l'écran
     // Contrats est ouvert au client, sans leur tarif. `items` ne les reçoit
     // pas : notifications, historique et restitution restent sans elles.
     ouverte("prestations") ? prestationsForClient(viewer.clientId) : [],
-    // Pour savoir seulement si la veille et la veille technique ont de quoi
-    // montrer : leur contenu se relit sur leurs pages.
+    // Pour savoir seulement si la veille a de quoi montrer : son contenu se
+    // relit sur sa page.
     lettersForClient(viewer.clientId),
-    digestsForClient(viewer.clientId),
-    ouverte("veille-technique") || ouverte("fiche-technique") ? sentinelleStateFor(viewer.clientId) : null,
   ]);
   const now = new Date();
   // Les repères généraux (carte, pastille, barre latérale) montrent le site
@@ -165,10 +160,9 @@ export async function loadEspace(viewer: Viewer): Promise<EspaceContext> {
       cartographie: contents.cartographie,
       missions: missions.length,
       actions: actions.aTraiter.length + actions.aArbitrer.length,
-      veille: lettres.length + digests.length + count("veille"),
+      veille: lettres.length + count("veille"),
       prestations: prestations.length,
       releveSite: Boolean(site?.snapshot),
-      releveSentinelle: sentinelle !== null,
     }),
   };
 }

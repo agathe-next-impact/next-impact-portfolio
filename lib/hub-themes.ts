@@ -93,13 +93,14 @@ export function tx(text: LocaleText, locale: string): string {
 }
 
 // Prestas réutilisées d'un thème à l'autre (mêmes offres, blurb adapté au thème).
-const AUDIT_GRATUIT = (fr: string, en: string): ThemePresta => ({
-  name: { fr: "Audit gratuit", en: "Free audit" },
+// Palier froid : les outils gratuits (l'analyse /scan est retirée le 2026-12-15).
+const OUTILS_GRATUITS = (fr: string, en: string): ThemePresta => ({
+  name: { fr: "Outils gratuits", en: "Free tools" },
   price: { fr: "Gratuit", en: "Free" },
   temp: "froid",
   blurb: { fr, en },
-  cta: { fr: "Demander l'audit", en: "Request the audit" },
-  href: "/scan",
+  cta: { fr: "Essayez les outils gratuits", en: "Try the free tools" },
+  href: "/outils",
 });
 
 // Palier tiède : l'échange de 15 minutes, gratuit (ADR-023). Nom et prix lus
@@ -280,9 +281,9 @@ const choisir: HubTheme = {
       "Projet structurant ? Un conseil architecture pour choisir la structure et prioriser.",
       "A structuring project? Architecture advice to choose the structure and set priorities.",
     ),
-    AUDIT_GRATUIT(
-      "Pas encore sûr ? Je regarde votre site et vous oriente.",
-      "Not sure yet? I look at your site and point you the right way.",
+    OUTILS_GRATUITS(
+      "Pas encore sûr ? Les outils gratuits vous aident à situer votre site.",
+      "Not sure yet? The free tools help you size up your site.",
     ),
   ],
   meta: {
@@ -436,12 +437,12 @@ const iaEtCode: HubTheme = {
     },
     {
       icon: ScanSearch,
-      name: { fr: "Diagnostic Web & IA", en: "Web & AI diagnostic" },
+      name: { fr: "Tous les outils gratuits", en: "All the free tools" },
       blurb: {
-        fr: "Un état des lieux de votre site et des opportunités — ou pièges — côté IA.",
-        en: "A snapshot of your site and where AI helps — or doesn't.",
+        fr: "Les autres outils de décision, gratuits et sans inscription.",
+        en: "The other decision tools, free and with no sign-up.",
       },
-      href: "/scan",
+      href: "/outils",
     },
     {
       icon: Compass,
@@ -463,9 +464,9 @@ const iaEtCode: HubTheme = {
       "Passer du proto au produit ? Un conseil architecture pour cadrer données, périmètre et structure.",
       "From prototype to product? Architecture advice to frame data, scope and structure.",
     ),
-    AUDIT_GRATUIT(
-      "Une idée à challenger ? Je regarde et vous oriente.",
-      "An idea to challenge? I take a look and point you the right way.",
+    OUTILS_GRATUITS(
+      "Une idée à challenger ? Confrontez-la aux outils gratuits.",
+      "An idea to challenge? Test it against the free tools.",
     ),
   ],
   meta: {
@@ -583,12 +584,12 @@ const reparer: HubTheme = {
     },
     {
       icon: ScanSearch,
-      name: { fr: "Auditer mon site", en: "Audit my site" },
+      name: { fr: "Tous les outils gratuits", en: "All the free tools" },
       blurb: {
-        fr: "Diagnostic réel de votre site : performance, Core Web Vitals, signaux techniques, sur rendez-vous avec Agathe.",
-        en: "A real diagnostic of your site: performance, Core Web Vitals, technical signals, booked with Agathe.",
+        fr: "Les autres outils de décision, gratuits et sans inscription.",
+        en: "The other decision tools, free and with no sign-up.",
       },
-      href: "/scan",
+      href: "/outils",
     },
   ],
   prestas: [
@@ -596,9 +597,9 @@ const reparer: HubTheme = {
       "Un doute réparer / refondre ? On en parle 15 minutes, sans engagement.",
       "Torn between repair and rebuild? We talk it through in 15 minutes, no commitment.",
     ),
-    AUDIT_GRATUIT(
-      "Pas encore sûr ? Je regarde votre site et vous oriente vers la bonne suite.",
-      "Not sure yet? I look at your site and point you to the right next step.",
+    OUTILS_GRATUITS(
+      "Pas encore sûr ? « Réparer ou refaire ? » vous donne un premier verdict.",
+      "Not sure yet? \"Repair or rebuild?\" gives you a first verdict.",
     ),
   ],
   meta: {
@@ -752,9 +753,9 @@ const avantSigner: HubTheme = {
       "Un projet engageant ? L'audit + roadmap pose l'état des lieux et les priorités avant de signer.",
       "A major commitment? The audit + roadmap sets the assessment and the priorities before you sign.",
     ),
-    AUDIT_GRATUIT(
-      "Pas de devis encore ? Je diagnostique votre site et vous oriente.",
-      "No quote yet? I diagnose your site and point you the right way.",
+    OUTILS_GRATUITS(
+      "Pas de devis encore ? Situez d'abord votre projet avec les outils gratuits.",
+      "No quote yet? Size up your project with the free tools first.",
     ),
   ],
   meta: {
@@ -896,9 +897,9 @@ const outilsMetier: HubTheme = {
       "Projet encore flou ? Un conseil architecture pour cadrer scénarios, fonctions et budget.",
       "Project still fuzzy? Architecture advice to frame scenarios, features and budget.",
     ),
-    AUDIT_GRATUIT(
-      "Juste explorer ? Je regarde votre cas et vous oriente.",
-      "Just exploring? I look at your case and point you the right way.",
+    OUTILS_GRATUITS(
+      "Juste explorer ? Les outils gratuits vous donnent des repères.",
+      "Just exploring? The free tools give you a few bearings.",
     ),
   ],
   meta: {
@@ -1003,12 +1004,12 @@ const presence: HubTheme = {
     },
     {
       icon: ScanSearch,
-      name: { fr: "Diagnostic Web & IA", en: "Web & AI diagnostic" },
+      name: { fr: "Tous les outils gratuits", en: "All the free tools" },
       blurb: {
-        fr: "Votre site joue-t-il son rôle d'actif central ? Un état des lieux gratuit, sur rendez-vous.",
-        en: "Is your site pulling its weight as a core asset? A free stock-take, by appointment.",
+        fr: "Les autres outils de décision, gratuits et sans inscription.",
+        en: "The other decision tools, free and with no sign-up.",
       },
-      href: "/scan",
+      href: "/outils",
     },
   ],
   prestas: [
@@ -1021,9 +1022,9 @@ const presence: HubTheme = {
       "Plusieurs chantiers à arbitrer ? L'audit + roadmap pose l'état des lieux et l'ordre des priorités.",
       "Several projects to arbitrate? The audit + roadmap sets the assessment and the order of priorities.",
     ),
-    AUDIT_GRATUIT(
-      "Un point de départ ? Je regarde votre présence et vous oriente.",
-      "A starting point? I look at your presence and point you the right way.",
+    OUTILS_GRATUITS(
+      "Un point de départ ? Faites le point sur votre présence avec les outils gratuits.",
+      "A starting point? Take stock of your presence with the free tools.",
     ),
   ],
   meta: {
@@ -1217,12 +1218,12 @@ const etreTrouve: HubTheme = {
     },
     {
       icon: ScanSearch,
-      name: { fr: "Diagnostic Web & IA", en: "Web & AI diagnostic" },
+      name: { fr: "Tous les outils gratuits", en: "All the free tools" },
       blurb: {
-        fr: "Un état des lieux de votre site — performance, signaux techniques, visibilité.",
-        en: "A snapshot of your site — performance, technical signals, visibility.",
+        fr: "Les autres outils de décision, gratuits et sans inscription.",
+        en: "The other decision tools, free and with no sign-up.",
       },
-      href: "/scan",
+      href: "/outils",
     },
   ],
   prestas: [
@@ -1235,9 +1236,9 @@ const etreTrouve: HubTheme = {
       "Visibilité à rebâtir ? Un conseil architecture pour cadrer contenu, structure, technique et priorités GEO.",
       "Visibility to rebuild? Architecture advice to frame content, structure, tech and GEO priorities.",
     ),
-    AUDIT_GRATUIT(
-      "Pas encore sûr ? Je regarde votre site et vous dis où vous en êtes.",
-      "Not sure yet? I look at your site and tell you where you stand.",
+    OUTILS_GRATUITS(
+      "Pas encore sûr ? Les outils gratuits vous aident à voir où vous en êtes.",
+      "Not sure yet? The free tools help you see where you stand.",
     ),
   ],
   meta: {

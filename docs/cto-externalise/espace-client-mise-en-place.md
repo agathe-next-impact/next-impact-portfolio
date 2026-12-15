@@ -1,5 +1,15 @@
 # Espace client CTO — mise en place, local et production
 
+> **Note du 2026-12-15 (ADR-048).** Sentinelle est retirée du dépôt, et avec
+> elle tout ce que l'espace en tirait : veille technique, fiche technique,
+> alertes de composants, provisionnement depuis Notion, digest hebdomadaire.
+> À faire à la main : appliquer la migration `0033_retrait_sentinelle`
+> (`npm run db:cto:migrate`, avant de déployer), retirer `SENTINELLE_EXPORT_URL`
+> et `SENTINELLE_EXPORT_SECRET` de Vercel, et, si on le souhaite, supprimer dans
+> Notion les colonnes devenues inutiles : « ID Sentinelle », « Site surveillé »
+> et « Contact veille » (base Clients), « Veille » (base Sites), et l'option
+> « Veille technique » de la colonne « Services ».
+
 Procédure d'installation et d'exploitation de la couche d'accès de l'espace
 « Expert technique externalisé » — ex-« CTO externalisé », renommée par
 l'ADR-010 ; l'URL `/cto-externalise` et les identifiants `cto` du code sont
@@ -8,8 +18,7 @@ inchangés (`src/cto/`, `app/(cto)/espace-direction`, `app/api/cto/`).
 Périmètre : **l'accès** — identités par personne, passkeys, sessions, journal —,
 **l'ouverture d'un accompagnement** (§ 3.1), **la notification** des clients
 (§ 3.4), **la supervision** (§ 5), **les sections de l'espace et le suivi
-technique** (§ 6), **le dossier de restitution** (§ 7) et **le digest
-hebdomadaire de la veille** (§ 8). Les livrables
+technique** (§ 6) et **le dossier de restitution** (§ 7). Les livrables
 (atelier Notion, synchronisation, affichage) ont leur propre document :
 `notion-livrables.md`.
 
@@ -19,16 +28,16 @@ hebdomadaire de la veille** (§ 8). Les livrables
 
 | Ressource | Où | Déjà en place |
 | --- | --- | --- |
-| Base Postgres | Neon (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`) | oui, partagée avec Sentinelle |
+| Base Postgres | Neon (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`) | oui ; la table `scans` de l'ancienne analyse de site (retirée, ADR-049) n'est plus lue, à supprimer à la main |
 | Envoi d'e-mails | SMTP Google (`NODEMAILER_*`) | oui, celui du site |
 
 L'espace CTO n'ajoute **aucun service** : il pose dix-neuf tables préfixées
 `cto_` dans la base existante (quinze pour l'espace client — dont
-`cto_files` pour les pièces jointes, `cto_site_*` pour le suivi technique,
-`cto_sentinelle_snapshots` pour la veille technique et `cto_digests` pour le
-digest hebdomadaire —, quatre `cto_admin_*` pour la supervision) et envoie ses e-mails par le
-transport du site. WP Umbrella est lu par le Cron, jamais pendant une requête
-client (§ 6). La
+`cto_files` pour les pièces jointes, `cto_sites` et `cto_site_*` pour le
+suivi technique —, quatre `cto_admin_*` pour la supervision) et envoie ses
+e-mails par le transport du site. La base peut encore contenir les anciennes
+tables de Sentinelle : elles ne sont plus lues, et se suppriment à la main.
+WP Umbrella est lu par le Cron, jamais pendant une requête client (§ 6). La
 synchronisation des livrables ajoute une dépendance à l'API Notion, en lecture
 seule et hors du chemin de requête du client (`notion-livrables.md`).
 
@@ -128,8 +137,6 @@ Vercel → Settings → Environment Variables, **portée `Production` uniquement
 | `CRON_SECRET` | un secret au hasard | arme le balayage quotidien (§ 4) |
 | `CTO_NOTION_*` | neuf obligatoires (le jeton et huit bases) + cinq facultatives (`…_PRESTATIONS`, `…_PAIEMENTS`, `…_EDITIONS`, `…_AUDITS`, `…_PROPOSITIONS`) | synchro des accompagnements, des personnes et des livrables (`notion-livrables.md`) |
 | `WP_UMBRELLA_TOKEN` | jeton d'**API publique** WP Umbrella | suivi technique (§ 6). Facultatif : absent, la section affiche « en préparation » |
-| `SENTINELLE_EXPORT_SECRET` | un secret au hasard, **le même** côté Sentinelle et côté espace | ouvre l'export en lecture seule `/api/sentinelle/export/<id>`. Absent : la route répond 503 et la veille technique n'est pas balayée |
-| `SENTINELLE_EXPORT_URL` | `https://www.next-impact.digital` | racine du site qui sert l'export, **adresse finale sans redirection** (l'apex redirige vers `www`, et le jeton ne suit pas une redirection). Facultatif avec la précédente : les deux posées, ou ni l'une ni l'autre |
 
 `/admin-cto` n'a pas de variable à lui : voir § 5.
 
@@ -175,9 +182,8 @@ de la base fait échouer la synchro au premier balayage.
 git push
 ```
 
-Vercel construit et déploie. Le build exécute déjà `check:docs`, l'isolation
-Sentinelle et la compilation ; il échoue avant tout déploiement si l'un des trois
-casse.
+Vercel construit et déploie. Le build exécute déjà `check:docs` et la
+compilation ; il échoue avant tout déploiement si l'un des deux casse.
 
 ### 2.4 Recette en production
 
@@ -213,9 +219,8 @@ Dans l'ordre, sans terminal :
    rempli, avec la liste de contrôle dans son corps.
 2. **La compléter** jusqu'à ce que la colonne **`À compléter`** soit vide :
    `Palier`, `Organisation`, au moins une ligne dans *Personnes*, et ce que
-   demandent les services cochés (ID WP Umbrella, site et contact de veille,
-   ligne du pipeline de veille). La vue **Onboarding** de la base liste les
-   fiches en cours.
+   demandent les services cochés (ID WP Umbrella, ligne du pipeline de
+   veille). La vue **Onboarding** de la base liste les fiches en cours.
 3. **Passer `État` à `actif`.**
 4. **`/admin-cto/pilotage` → Synchro Notion** : « À blanc » (« nouvel
    accompagnement — rien créé »), puis « Synchroniser » (« nouvel
@@ -374,7 +379,7 @@ update cto_sessions set revoked_at = now() where person_id = '<uuid>' and revoke
 ## 4. Le balayage quotidien
 
 `/api/cto/cron`, déclarée dans `vercel.json`, tourne tous les jours à 4 h UTC et
-enchaîne cinq étapes, chacune isolée des autres (un échec n'empêche pas la
+enchaîne trois étapes, chacune isolée des autres (un échec n'empêche pas la
 suivante) :
 
 - `purgeExpiredAccess()` et `purgeExpiredAdminAccess()` suppriment les liens
@@ -387,11 +392,6 @@ suivante) :
 - `syncSites()` relève chaque site suivi chez WP Umbrella et archive les
   rapports mensuels (§ 6). Il ne dépend pas de Notion : une synchro de
   l'atelier en échec ne prive pas le client de son relevé.
-- `syncSentinelle()` relit l'export Sentinelle de chaque client relié
-  (veille technique, § 6).
-- `assembleWeek()` assemble les brouillons du digest de la dernière semaine
-  complète (§ 8). Il passe en tout dernier : il lit ce que les étapes
-  précédentes viennent d'écrire. Il n'envoie rien.
 
 Le ménage passe en premier et passe **quoi qu'il arrive** : il ne dépend que de
 la base, là où la synchro dépend en plus de Notion. L'inverse ferait qu'une
@@ -421,8 +421,7 @@ Vercel → Observability → Crons montre le corps de la réponse :
 | 200, `synchro` chiffrée | Tout a tourné. |
 | 200, `synchro: { ignoree }` | Les variables Notion ne sont pas posées sur Vercel. La purge, elle, a bien eu lieu. |
 | 200, `suivi: { ignoree }` | `WP_UMBRELLA_TOKEN` n'est pas posée. Le reste a tourné. |
-| 200, `veilleTechnique: { ignoree }` | `SENTINELLE_EXPORT_URL` ou `SENTINELLE_EXPORT_SECRET` n'est pas posée : pas de veille technique, le digest ne porte que Signaux Faibles. |
-| 500 | Une des étapes (`purge`, `purgeAdmin`, `synchro`, `suivi`, `veilleTechnique`, `digest`) a échoué ; le corps dit laquelle et pourquoi. |
+| 500 | Une des étapes (`purge`, `purgeAdmin`, `synchro`, `suivi`) a échoué ; le corps dit laquelle et pourquoi. |
 
 Le cas « ignorée » rend 200 délibérément : un Cron rouge tous les jours pour une
 raison connue et acceptée finit par ne plus être lu, et c'est le vrai incident
@@ -494,11 +493,9 @@ rapport. Utile pendant une reprise de l'atelier pour ce seul client. La pause
 ne gèle ni `État` ni `Palier`, qui continuent de suivre la fiche Notion.
 « Réactiver la synchro » rattrape tout au balayage suivant.
 
-**Deux écrans transverses.** `/admin-cto/pilotage/prestations` liste les
+**Un écran transverse.** `/admin-cto/pilotage/prestations` liste les
 prestations de tous les accompagnements, leurs tarifs et leurs règlements —
 le même écran que Contrats → Missions en cours chez le client, en lecture seule.
-`/admin-cto/pilotage/digests` sert à relire, puis valider et envoyer, les
-digests de la semaine (§ 8).
 
 **Pourquoi rien de plus.** `scripts/cto-invite.ts` explique déjà pourquoi il
 n'existe pas de back-office de création : à l'échelle de `CTO_TERMS` (quatre
@@ -554,8 +551,7 @@ services est coché (`src/cto/espace/sections.ts`).
 | Votre site | Cartographie | systèmes, détenteurs, coûts, renouvellements | Direction technique |
 | Agir | À traiter | points du site à corriger, échéances de contrats à **moins de 60 jours** (ou échues), missions en retard, chacun avec « En parler » (e-mail au sujet prérempli) | toujours (vide = « rien d'urgent ») |
 | Agir | À arbitrer | opportunités de la roadmap non tranchées (nature Opportunité, statut Ouvert ou vide) : effort, effet, budget | Actions ou Direction technique |
-| Veille | Lettres et alertes | digest de la semaine (§ 8), dernières nouvelles (base Veille) + lettres | toujours |
-| Veille | Veille technique | relevé Sentinelle du site surveillé | Veille technique |
+| Veille | Lettres et alertes | dernières nouvelles (base Veille) + lettres | toujours |
 | Veille | Documents | documents relus, pièces téléchargeables | Direction technique |
 | Contrats | Propositions | propositions chiffrées remises, en attente d'accord (`notion-livrables.md` § 10) | dès qu'une proposition est publiée, quels que soient les services |
 | Contrats | Missions en cours | prestations signées : tarifs, avancement, devis, règlements et reste à régler | Prestations en cours (seul ce service l'ouvre, régime historique compris) |
@@ -606,31 +602,6 @@ Source des champs : la spécification OpenAPI publiée par WP Umbrella
 lecture est défensive (`src/cto/site/normalize.ts`, testé) et un champ absent
 s'affiche « — », jamais comme une valeur fausse.
 
-### Brancher la veille technique (Sentinelle) depuis Notion
-
-**La fiche Clients commande Sentinelle**, comme elle commande le reste de
-l'accompagnement. Aucun geste dans Sentinelle, aucun UUID à recopier.
-
-| Colonne de la fiche | Rôle |
-| --- | --- |
-| `Services` ∋ « Veille technique » | active la surveillance et ouvre la section « Veille technique » de l'espace |
-| `Site surveillé` (URL) | le site analysé |
-| `Contact veille` (e-mail) | l'adresse qui reçoit alertes et lettres Sentinelle ; si c'est une personne de l'accompagnement, son nom est repris |
-| `État` = `clos` | arrête la surveillance (désactivation, même effet qu'une résiliation) |
-| `ID Sentinelle` (facultatif) | relier à la main un abonné Sentinelle existant ; vide dans le cas normal |
-
-À chaque synchro (`npm run cto:sync` ou le balayage de 4 h), la fiche est
-traduite en une demande envoyée à Sentinelle (`POST /api/sentinelle/provision`,
-jeton `SENTINELLE_EXPORT_SECRET`), qui crée, aligne ou désactive son client.
-À la création, l'analyse du site part en tâche de fond (Inngest), **sans
-e-mail de bienvenue** Sentinelle. L'identifiant renvoyé est gardé en base
-(`cto_clients.sentinelle_client_id`) ; Notion n'est jamais réécrit. Une fiche
-inchangée ne rappelle pas Sentinelle (`sentinelle_sync_digest`).
-
-Service coché mais `Site surveillé` ou `Contact veille` vide : rien n'est
-créé, le rapport de synchro le dit. Le rapport liste aussi chaque client créé
-ou relié. Voie de secours hors Notion : `npm run sentinelle:client`.
-
 ---
 
 ## 7. Le dossier de restitution
@@ -648,33 +619,6 @@ Ouvert à toute personne connectée, quel que soit l'état (`actif`, `suspendu`,
 qu'il a payé. Un espace `clos` n'a plus de session, donc plus d'export — c'est
 la fin de la fenêtre de restitution. Les pièces jointes ne sont pas incluses
 dans le PDF ; il renvoie à l'espace pour les télécharger tant qu'il est ouvert.
-
----
-
-## 8. Le digest hebdomadaire de la veille
-
-Chaque semaine, un digest court réunit par accompagnement la veille technique
-(Sentinelle, quinze lignes au plus) et Signaux Faibles (deux éditions, huit
-lignes chacune), assemblés sans modèle de langage (`src/cto/digest/`).
-
-- **Assemblage** : le Cron (§ 4) réassemble chaque jour les brouillons de la
-  dernière semaine complète. Un digest validé ne bouge plus.
-- **Relecture et envoi** : `/admin-cto/pilotage/digests`, semaine par semaine
-  (« Réassembler », « Valider et envoyer »). Rien ne part sans ce geste.
-- **Chez le client** : en tête de Veille → Lettres et alertes. L'e-mail
-  d'envoi porte le contenu du digest : exception assumée à la règle « aucun
-  contenu par courrier » du § 3.4.
-- **Voie de secours**, et test d'un assemblage sur une semaine passée :
-
-```bash
-npm run cto:digest -- --a-blanc             # dit ce qui serait assemblé, n'écrit rien
-npm run cto:digest                          # assemble la dernière semaine complète
-npm run cto:digest -- --semaine 2026-W39    # … une semaine donnée
-npm run cto:digest -- --envoyer             # valide ET envoie les brouillons de la semaine
-```
-
-Sans `SENTINELLE_EXPORT_URL` et `SENTINELLE_EXPORT_SECRET`, le digest ne porte
-que Signaux Faibles.
 
 ---
 
@@ -701,8 +645,7 @@ que Signaux Faibles.
 | Gabarit et navigation de l'espace | `app/(cto)/espace-direction/shell.tsx` |
 | Suivi technique (API, normalisation, balayage) | `src/cto/site/`, `scripts/cto-site.ts` |
 | Dossier de restitution (collecte, PDF) | `src/cto/restitution/`, `app/(cto)/espace-direction/restitution/route.ts` |
-| Digest hebdomadaire (assemblage, e-mail) | `src/cto/digest/`, `scripts/cto-digest.ts` |
-| Supervision (digests, prestations) | `app/(cto)/admin-cto/pilotage/digests/`, `app/(cto)/admin-cto/pilotage/prestations/` |
+| Supervision (prestations) | `app/(cto)/admin-cto/pilotage/prestations/` |
 
 ---
 
@@ -734,8 +677,7 @@ supprimée dans Notion retire le site de l'espace (`removed_at`), le relevé est
 conservé. Migration `0026_sites_multiples` (clé primaire des relevés =
 accompagnement + projet) à appliquer avant le prochain balayage.
 
-Limites actuelles : la veille Sentinelle reste un site surveillé par client, et
-les organisations multiples ne sont pas encore traitées.
+Limite actuelle : les organisations multiples ne sont pas encore traitées.
 
 ### Plusieurs organisations par client
 
@@ -750,27 +692,6 @@ fiches organisation (jusqu'ici : « à trancher, aucune retenue »).
 Migration `0027_organisations_multiples` (colonnes `sectors`, `organisations`,
 rattrapage du pack existant) à appliquer avant le prochain balayage.
 
-### Plusieurs sites surveillés par Sentinelle
-
-Dans la base **Sites**, la colonne **« Veille »** (case, facultative) ajoute le
-site à la veille technique. Le site principal reste la colonne « Site
-surveillé » de la fiche client ; les sites cochés viennent en plus (dix au
-plus). À la synchro, la liste part à Sentinelle avec le reste de la demande de
-provisionnement ; un changement de liste relance l'analyse :
-- chaque site est scanné à part, et ses composants portent son adresse
-  (`stack_items.site_url`, vide = site principal) ;
-- le même composant peut exister sur deux sites, à deux versions : une ligne
-  par site, donc une alerte par site concerné ;
-- un site décoché voit ses composants détectés retirés de la fiche (les
-  composants déclarés à la main restent, rattachés au site principal) ;
-- l'export Sentinelle porte `site` sur chaque composant (champ facultatif,
-  `EXPORT_VERSION` inchangée) et la « Fiche technique » de l'espace nomme le
-  site de chaque composant dès qu'il y en a plusieurs.
-
-Migrations : Sentinelle `0009_sites_multiples` (`npm run db:migrate`) ; espace
-`0028_sites_veille` (`npm run db:cto:migrate`). À appliquer AVANT de déployer :
-l'index unique des composants change.
-
 ### Niveau de service par site
 
 Chaque ligne de la base Sites peut avoir son propre niveau :
@@ -779,10 +700,9 @@ Chaque ligne de la base Sites peut avoir son propre niveau :
 | --- | --- | --- |
 | Formule suivi | sélection (Essentiel, Actif) | formule de CE site, affichée sur son bloc ; vide = celle de la fiche client |
 | Sans suivi | case | site non supervisé : ni relevé WP Umbrella, ni bloc dans « État du site », même avec un ID projet (le projet unique de la fiche client ne le ramène pas) |
-| Veille | case | site surveillé par Sentinelle (en plus du « Site surveillé » principal) |
 
 La colonne « Services » de la fiche client reste le plafond : elle ouvre les
-sections (Suivi technique, Veille technique) ; les colonnes ci-dessus
+sections (Suivi technique) ; les colonnes ci-dessus
 précisent le niveau de chaque site à l'intérieur. Migration `0029_sites_niveaux`.
 
 ### Plusieurs organisations : le nom du client
@@ -796,7 +716,7 @@ EGC + Café citoyen).
 
 `/admin-cto/pilotage` → **Nouveau client** : raison sociale, palier, contact
 (premier accès), services, jusqu'à quatre sites (URL, ID projet WP Umbrella
-facultatif, formule, case « Veille technique », « Sans suivi »), invitation
+facultatif, formule, « Sans suivi »), invitation
 facultative. Le client créé n'a **pas de fiche Notion** : l'admin en est la
 source de vérité et la synchro n'y touche jamais (`cto_clients.notion_page_id`
 vide ; ses sites ont `cto_sites.notion_page_id` vide, hors du balayage).
@@ -808,46 +728,8 @@ l'espace » permet, pour un client créé depuis l'admin :
   suivant ; rien n'est supprimé, un service réactivé retrouve son contenu) ;
 - ajouter, modifier, retirer des sites (un site sans projet WP Umbrella reste
   associé et affiché) ;
-- ajouter une personne, révoquer ou rétablir un accès (sessions fermées) ;
-- **Lancer le scan Sentinelle** : crée ou aligne le client chez Sentinelle
-  (site principal = premier site « Veille technique », contact = première
-  personne à l'accès ouvert) et relance l'analyse de tous ses sites
-  (`rescan` sur `/api/sentinelle/provision`).
+- ajouter une personne, révoquer ou rétablir un accès (sessions fermées).
 
 Un client piloté par Notion s'y affiche **en lecture seule** (le modifier ici
 serait écrasé à la synchro). Migration `0030_sites_admin`
 (`cto_sites.notion_page_id` nullable) à appliquer avant le déploiement.
-
-**Sentinelle suit les changements de l'admin.** Retirer le service « Veille
-technique », clore le client, ajouter ou modifier un site « Veille », révoquer la
-personne contact : l'admin réaligne le client chez Sentinelle (désactivation,
-mise à jour, relance de l'analyse si les sites changent) et le dit dans son
-message. Le bouton « Lancer le scan Sentinelle » marche aussi pour un client
-piloté par Notion : son « Site surveillé » et son « Contact veille » sont
-recopiés de la fiche à chaque balayage (`cto_clients.watched_site`,
-`watch_contact`, migration `0031_veille_fiche`).
-
-**Scan Sentinelle par site.** Pour un client qui a plusieurs sites surveillés,
-chaque site de la liste porte un bouton « Scanner ce site » (réservé aux sites
-cochés « Veille technique ») ; le bouton général devient « Scanner tous les
-sites ». Le ciblage passe par `rescan: ["https://…"]` sur
-`/api/sentinelle/provision` puis par l'événement `sentinelle/client.subscribed`
-(`sites`). Un site ajouté ou modifié reste analysé avec tous les autres.
-
-### Sentinelle et les clients à plusieurs sites : une alerte par site
-
-Un client suivi sur plusieurs sites reçoit **une alerte par fait ET par site
-touché** (index unique `alert_client_intel_site`, colonne `alerts.site_url`,
-vide = site principal). Avant, une seule alerte par fait couvrait tout le client,
-et sa page Notion affichait toujours le site principal : une faille sur un site
-supplémentaire passait pour une faille du site principal.
-- La page Notion de l'alerte porte le **site du composant** (propriété « Site »)
-  et son composant est suivi du site (« WordPress v6.4 — boutique.fr ») ; la clé
-  du site principal est inchangée (`client:fait`), les pages existantes se
-  retrouvent sans migration.
-- L'export porte `site` sur l'alerte ; l'espace affiche le composant avec son
-  site.
-- La **lettre de veille** reçoit la fiche rangée par site (sinon deux
-  « WordPress » à deux versions se liraient comme un seul) et la consigne de
-  nommer le site dont elle parle.
-Migration Sentinelle `0010_alertes_par_site`, à appliquer avant le déploiement.

@@ -81,10 +81,7 @@ export const COLUMNS: Record<SchemaBase, Column[]> = {
     column(PROPS.clients.organisation, "relation"),
     column(PROPS.clients.veilleOrganisation, "relation"),
     column(PROPS.clients.wpUmbrellaProjectId, "number"),
-    column(PROPS.clients.watchedSite, "url"),
-    column(PROPS.clients.watchContact, "email"),
     facultative(PROPS.clients.spaceId, "rich_text"),
-    facultative(PROPS.clients.sentinelleClientId, "rich_text"),
     // « Votre accompagnement » et « Prochaine étape » : facultatives, une fiche
     // sans elles s'affiche simplement sans engagement ni suggestion datée.
     facultative(PROPS.clients.contractStart, "date"),
@@ -107,7 +104,6 @@ export const COLUMNS: Record<SchemaBase, Column[]> = {
     column(PROPS.client, "relation"),
     column(PROPS.sites.url, "url"),
     column(PROPS.sites.wpUmbrellaProjectId, "number"),
-    facultative(PROPS.sites.watch, "checkbox"),
     facultative(PROPS.sites.suiviFormule, "select"),
     facultative(PROPS.sites.sansSuivi, "checkbox"),
     facultative(PROPS.sites.order, "number"),

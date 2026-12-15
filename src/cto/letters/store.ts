@@ -22,7 +22,7 @@ import type { Block } from "../notion/blocks";
 export type LetterScope = "generale" | "sectorielle" | "personnalisee";
 
 /** D'où vient une lettre (voir `ctoLetterSourceEnum`). */
-export type LetterSource = "atelier" | "signaux-faibles" | "sentinelle";
+export type LetterSource = "atelier" | "signaux-faibles";
 
 /** Une lettre en liste : tout sauf le corps, qui pèse et ne sert qu'à la lecture. */
 export interface LetterSummary {

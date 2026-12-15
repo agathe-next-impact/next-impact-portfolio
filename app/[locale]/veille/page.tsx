@@ -40,10 +40,7 @@ import {
 //      sur le marché web & IA).
 // En secondaire : les ressources de fond, puis les outils de diagnostic.
 //
-// Sentinelle n'est plus présentée ici : elle garde sa fiche /sentinelle, se
-// vend depuis l'analyse du site et reste incluse dans le suivi et maintenance.
-//
-// Contenu FR uniquement (locale EN en noindex), comme /sentinelle.
+// Contenu FR uniquement (locale EN en noindex).
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Une heure, et non la journée des autres pages : le héros affiche le dernier
@@ -90,7 +87,7 @@ export async function generateMetadata({
           "outils diagnostic site web",
         ],
     locale,
-    // Contenu FR uniquement pour l'instant — même règle que /sentinelle.
+    // Contenu FR uniquement pour l'instant.
     noindex: isEn || !VEILLE_PUBLISHED,
     // Pas d'alternate hreflang EN : la locale EN est en noindex (cohérent
     // avec le sitemap, qui liste /veille sans alternates).

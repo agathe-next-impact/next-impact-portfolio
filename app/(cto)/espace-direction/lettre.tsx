@@ -61,7 +61,6 @@ export function dateLettre(lettre: Pick<LetterSummary, "source" | "period">): st
 }
 
 export function libelleLettre(lettre: Pick<LetterSummary, "source" | "label" | "scope">): string {
-  if (lettre.source === "sentinelle") return "Veille technique";
   if (lettre.source === "signaux-faibles") return `Signaux faibles${lettre.label ? ` · ${lettre.label}` : ""}`;
   return SCOPE_LABELS[lettre.scope];
 }

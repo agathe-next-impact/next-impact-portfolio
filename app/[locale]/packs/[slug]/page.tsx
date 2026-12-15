@@ -153,6 +153,8 @@ export default async function PackPage({
   const besoin = getBesoin(situation.besoin);
   const budgetLabel = packBudgetLabel(situation, "fr");
   const modes = veilleDuPack(situation);
+  // Un pack sans forme de veille (le suivi et maintenance) n'a pas de bloc veille.
+  const avecVeille = modes.length > 0;
 
   // Les deux packs du moment « Gérer » portent les paliers de leur service
   // (déplacés de /maintenance-wordpress, demande d'Agathe du 2026-09-27).
@@ -192,7 +194,8 @@ export default async function PackPage({
     // de réalisation seulement (demandes d'Agathe du 2026-09-27).
     ...(avecMethode ? ["processus"] : []),
     ...(page.sansPreuve || preuveEnVideo ? [] : ["preuve"]),
-    ...(paliersAvant ? ["paliers", "veille"] : ["veille"]),
+    ...(paliersAvant ? ["paliers"] : []),
+    ...(avecVeille ? ["veille"] : []),
     ...(page.sansBudget ? [] : ["budget"]),
     ...(Paliers && !paliersAvant ? ["paliers"] : []),
     "faq",
@@ -382,9 +385,8 @@ export default async function PackPage({
         actions={
           <>
             {/* Audit : l'offre d'abord (demande d'audit), puis l'échange gratuit
-                (Calendly, nouvel onglet) et l'analyse du site, pour les prospects
-                froids. /scan vit hors de app/[locale]/ : balise <a>, pas le Link
-                i18n. Autres pages : l'échange gratuit en premier. */}
+                (Calendly, nouvel onglet) et les outils gratuits, pour les prospects
+                froids. Autres pages : l'échange gratuit en premier. */}
             {heroAudit && (
               <Link href={page.contactHref as Parameters<typeof Link>[0]["href"]} className={HERO_BTN_PRIMARY}>
                 Demander l&apos;audit + roadmap
@@ -400,8 +402,8 @@ export default async function PackPage({
               {CTA_ECHANGE.label.fr}
               {!heroAudit && <ArrowRight size={14} />}
             </a>
-            <a href="/scan" className={HERO_BTN_SECONDARY}>
-              Analysez votre site
+            <a href="/outils" className={HERO_BTN_SECONDARY}>
+              Essayez les outils gratuits
             </a>
           </>
         }
@@ -751,9 +753,12 @@ export default async function PackPage({
         )}
 
         {/* ── Ce qui distingue le pack : la veille ───────────────────────── */}
-        <VeilleBloc lang="fr" index={n("veille")} modes={modes} />
-
-        <Separator />
+        {avecVeille && (
+          <>
+            <VeilleBloc lang="fr" index={n("veille")} modes={modes} />
+            <Separator />
+          </>
+        )}
 
         {/* ── Le budget, calculé, et ce qui est inclus ───────────────────── */}
         {!page.sansBudget && (

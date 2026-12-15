@@ -15,11 +15,6 @@ import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 
 //     l'autorisation : c'est ce qui rend la révocation immédiate possible.
 //     Signer un jeton de session le rendrait au contraire irrévocable jusqu'à
 //     son échéance, ce qui est précisément le défaut qu'on corrige ici.
-//
-// Ce module ne partage RIEN avec `src/sentinelle/access/` : ni secret, ni
-// préfixe de signature. Une session Sentinelle ne doit jamais valoir session
-// CTO, et la rotation d'un secret ne doit pas déconnecter les abonnés de
-// l'autre produit.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -42,9 +37,9 @@ export const MAGIC_LINK_TTL_MS = 15 * 60 * 1000;
 export const ESPACE_LINK_TTL_MS = 4 * 24 * 60 * 60 * 1000;
 
 /**
- * Sept jours de session, contre trente chez Sentinelle.
+ * Sept jours de session.
  *
- * L'écart est délibéré et tient au contenu : l'espace CTO porte la cartographie
+ * La durée est délibérée et tient au contenu : l'espace CTO porte la cartographie
  * du système, les détenteurs d'accès, les contrats et les budgets. Chez une
  * structure de 20 à 250 salariés, l'adresse du contact est parfois relevée à
  * plusieurs. La session étant GLISSANTE (repoussée à chaque visite), sept jours

@@ -7,7 +7,7 @@ import { formatEuros, type Lang, type SiteKind } from "@/lib/trajectoires";
 // Première marche du moment « Gérer » (entretenir), avant l'Expert technique
 // externalisé (piloter, lib/cto-externalise.ts). UNE ligne du catalogue, deux
 // paliers ; la mise sous suivi est sa condition de démarrage, pas une offre.
-// Sentinelle y est incluse et se dit en pastille. Page d'offre :
+// Page d'offre :
 // /maintenance-wordpress. Tout ce qui cite l'offre (home, mega menu, /tarifs,
 // packs, bandeaux, JSON-LD, llms) lit ce fichier : aucun prix recopié.
 //
@@ -175,7 +175,6 @@ export const MAINTENANCE_TIERS: MaintenanceTier[] = [
         "Mises à jour chaque mois, vérifiées après passage",
         "Faille critique corrigée sous 72 h",
         "Rapport mensuel dans votre espace en ligne",
-        "Veille en continu sur vos composants : alertes et lettres, Sentinelle incluse",
         "30 minutes d'intervention par mois",
       ],
       en: [
@@ -184,7 +183,6 @@ export const MAINTENANCE_TIERS: MaintenanceTier[] = [
         "Monthly updates, checked after they run",
         "Critical vulnerability fixed within 72 h",
         "Monthly report in your online workspace",
-        "Continuous watch on your components: alerts and letters, Sentinelle included",
         "30 minutes of work per month",
       ],
     },

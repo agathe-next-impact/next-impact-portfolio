@@ -152,7 +152,6 @@ Un bouton flottant apparaît en mode développement (coin inférieur droit) pour
 |----------|------|-------------|
 | `pageMetadata.home()` | `/` | Page d'accueil |
 | `pageMetadata.services()` | `/services` | Page services |
-| `pageMetadata.audit()` | `/audit` | Audit gratuit |
 | `pageMetadata.contact()` | `/contact` | Contact/Devis |
 | `pageMetadata.caseStudies()` | `/etudes-de-cas` | Liste études de cas |
 | `pageMetadata.documentation()` | `/documentation` | Documentation |

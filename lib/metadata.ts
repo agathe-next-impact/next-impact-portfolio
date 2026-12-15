@@ -540,28 +540,6 @@ export const pageMetadata = {
     });
   },
 
-  // Aligné sur le namespace `auditPage` des messages. /audit-site-web redirige
-  // vers l'analyse du site (/scan, ADR-012) : ces métadonnées décrivent donc
-  // l'analyse, plus « ce qui ralentit le site » (l'analyse liste les
-  // composants, elle ne mesure pas la vitesse).
-  audit: (locale: Locale = routing.defaultLocale): Metadata =>
-    generatePageMetadata({
-      title:
-        locale === "en"
-          ? "Analyze your site in 2 minutes"
-          : "Analysez votre site en 2 minutes",
-      description:
-        locale === "en"
-          ? "One address, one report, no access requested: what your site is made of, and which components are at risk."
-          : "Une adresse, un rapport, aucun accès demandé : de quoi votre site est fait, et quels composants sont à risque.",
-      path: "/audit-site-web",
-      keywords:
-        locale === "en"
-          ? ["free website analysis", "website components at risk", "free website diagnostic"]
-          : ["analyse de site web gratuite", "composants de site à risque", "diagnostic site web gratuit"],
-      locale,
-    }),
-
   contact: (locale: Locale = routing.defaultLocale): Metadata => {
     const m = CONTACT_BY_LOCALE[locale];
     return generatePageMetadata({

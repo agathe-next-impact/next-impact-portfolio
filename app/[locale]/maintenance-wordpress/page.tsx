@@ -8,7 +8,6 @@ import { PageHero, HERO_BTN_PRIMARY, HERO_BTN_SECONDARY } from "@/components/asp
 import { HeroNavCards, heroCardsEnfants } from "@/components/aspect/hero-nav-cards";
 import { MEGA_SECTIONS } from "@/lib/mega-menu";
 import { Link } from "@/i18n/navigation";
-import { NEWSLETTER_SUBSCRIBE_URL } from "@/lib/newsletter";
 import type { Locale } from "@/i18n/routing";
 import {
   CTO_BILLING_UNIT_CODE,
@@ -40,7 +39,7 @@ import { getSituation, packHref } from "@/lib/situations";
 // h1 « Maintenir et évoluer » (demande d'Agathe du
 // 2026-09-27). Ordre : le héros, sans descriptif depuis le 2026-11-22 ; les deux services du
 // moment (maintenir : suivi et maintenance, évoluer : expert technique
-// externalisé) ; « La base de la qualité » : monitoring et veille, socle commun aux deux
+// externalisé) ; « La base de la qualité » : le monitoring, socle commun aux deux
 // (les cinq mesures sont ce que l'espace en ligne affiche déjà) ; FAQ ; deux
 // CTA de deux températures. Les paliers de chaque service vivent sur la page de
 // son pack (components/packs/gerer-paliers.tsx), plus sur cette page.
@@ -50,7 +49,7 @@ import { getSituation, packHref } from "@/lib/situations";
 // repasse à false, elle retourne en noindex, hors sitemap et hors llms.
 //
 // Contenu FR uniquement pour l'instant (charte §3 : l'anglais suit la
-// validation du français) ; la locale EN est en noindex, comme /sentinelle.
+// validation du français) ; la locale EN est en noindex.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const revalidate = 86400;
@@ -79,8 +78,8 @@ export async function generateMetadata({
     // l'expert technique externalisé en second, sans son mot-clé principal,
     // qui appartient à /cto-externalise.
     description: isEn
-      ? `Site monitored, backed up and kept current, with continuous watch: ${lowerFirst(MAINTENANCE_PRICE.en.amount)} ${MAINTENANCE_PRICE.en.period}. And a technical expert to decide what should evolve.`
-      : `Site surveillé, sauvegardé, tenu à jour, avec veille en continu : ${lowerFirst(MAINTENANCE_PRICE.fr.amount)} ${MAINTENANCE_PRICE.fr.period}. Et un expert technique pour décider de ce qui doit évoluer.`,
+      ? `Site monitored, backed up, kept current and reported on every month: ${lowerFirst(MAINTENANCE_PRICE.en.amount)} ${MAINTENANCE_PRICE.en.period}. And a technical expert to decide what should evolve.`
+      : `Site surveillé, sauvegardé, tenu à jour, avec un rapport chaque mois : ${lowerFirst(MAINTENANCE_PRICE.fr.amount)} ${MAINTENANCE_PRICE.fr.period}. Et un expert technique pour décider de ce qui doit évoluer.`,
     path: MAINTENANCE_PATH,
     keywords: isEn
       ? [
@@ -102,7 +101,6 @@ export async function generateMetadata({
           "sauvegarde site WordPress",
           "maintenance WordPress headless",
           "maintenance et évolution site web",
-          "veille technique site web",
         ],
     locale,
     noindex: isEn || !MAINTENANCE_PRIX_VALIDES,
@@ -188,16 +186,6 @@ const FAQ = [
     answer: `Oui, aux deux paliers, avec une grille à part : ${maintenancePriceLabel("essentiel", "headless", "fr")} au palier Essentiel, ${maintenancePriceLabel("actif", "headless", "fr")} au palier Actif. Le back-office et le site affiché sont deux environnements à tenir, chacun avec ses mises à jour.`,
   },
   {
-    question: "Que comprend la veille en continu ?",
-    answer:
-      "Les composants installés sur votre site sont suivis : fins de support, failles publiées, évolutions qui vous concernent. Une alerte part quand l'un d'eux devient un risque, et deux lettres par mois disent ce que ça change pour la suite. C'est Sentinelle, incluse dans les deux paliers.",
-  },
-  {
-    question: "Quelle différence avec Sentinelle ?",
-    answer:
-      "Sentinelle vous prévient et vous conseille, elle n'intervient pas. Le suivi et maintenance agit : mises à jour, sauvegardes, corrections. Sentinelle est incluse dans les deux paliers.",
-  },
-  {
     question: "Que se passe-t-il si j'arrête ?",
     answer:
       "Vous gardez vos accès, vos sauvegardes et l'historique de vos rapports, téléchargeable depuis votre espace en ligne. Après les trois premiers mois, l'arrêt se fait au mois.",
@@ -225,7 +213,7 @@ export default async function MaintenancePage({
       <ServiceJsonLd
         locale={locale}
         name="Suivi et maintenance de site WordPress"
-        description={`Disponibilité surveillée, sauvegarde quotidienne, mises à jour vérifiées, failles corrigées, veille en continu et rapport mensuel dans un espace en ligne. Deux paliers, ${MAINTENANCE_TIERS.map((tier) => tier.name.fr).join(" et ")}, ${lowerFirst(MAINTENANCE_PRICE.fr.amount)} ${MAINTENANCE_PRICE.fr.period}.`}
+        description={`Disponibilité surveillée, sauvegarde quotidienne, mises à jour vérifiées, failles corrigées et rapport mensuel dans un espace en ligne. Deux paliers, ${MAINTENANCE_TIERS.map((tier) => tier.name.fr).join(" et ")}, ${lowerFirst(MAINTENANCE_PRICE.fr.amount)} ${MAINTENANCE_PRICE.fr.period}.`}
         serviceType="Maintenance de site web"
         url={MAINTENANCE_PATH}
         offer={{
@@ -273,14 +261,14 @@ export default async function MaintenancePage({
         }
         actions={
           <>
-            {/* L'échange gratuit en premier (Calendly, nouvel onglet) ; /scan vit
-                hors de app/[locale]/ : balise <a>, pas le Link i18n. */}
+            {/* L'échange gratuit en premier (Calendly, nouvel onglet), puis les
+                outils gratuits. */}
             <a href={CTA_ECHANGE.href} target="_blank" rel="noopener noreferrer" className={HERO_BTN_PRIMARY}>
               {CTA_ECHANGE.label.fr}
               <ArrowRight size={14} />
             </a>
-            <a href="/scan" className={HERO_BTN_SECONDARY}>
-              Analysez votre site
+            <a href="/outils" className={HERO_BTN_SECONDARY}>
+              Essayez les outils gratuits
             </a>
           </>
         }
@@ -301,7 +289,7 @@ export default async function MaintenancePage({
                 Maintenir, <span className="text-accent-secondary">évoluer</span>.
               </>
             }
-            description="La maintenance tient ce qui existe. L'expert technique décide de ce qui doit évoluer, et le pilote. Les deux reposent sur la même surveillance et la même veille."
+            description="La maintenance tient ce qui existe. L'expert technique décide de ce qui doit évoluer, et le pilote. Les deux reposent sur la même surveillance."
           />
         </div>
         <div className="grid md:grid-cols-2">
@@ -357,9 +345,8 @@ export default async function MaintenancePage({
 
       <Separator />
 
-      {/* ── La base de la qualité : deux piliers, le monitoring et la veille
-          techno en continu, socle des deux services (demande d'Agathe du
-          2026-09-27). ─────────────────────────────────────────────────── */}
+      {/* ── La base de la qualité : le monitoring, socle des deux services
+          (demande d'Agathe du 2026-09-27). ──────────────────────────────── */}
       <BlueprintSection tone="jet" id="surveille">
         <div className="border-b border-dark-gray px-6 py-12 lg:px-8 lg:py-16">
           <SectionHeading
@@ -370,48 +357,24 @@ export default async function MaintenancePage({
                 La base de la <span className="text-accent-secondary">qualité</span>
               </>
             }
-            description="Deux piliers : le monitoring dit l'état de votre site, la veille techno dit ce qui va le changer."
+            description="Le monitoring dit l'état de votre site : cinq mesures, relevées chaque mois dans votre espace."
           />
         </div>
-        <div className="grid md:grid-cols-2">
-          <div className="flex flex-col border-b border-dark-gray p-6 md:border-b-0 md:border-r lg:p-8">
-            <p className="font-mono text-2xs uppercase tracking-[0.14em] text-accent-secondary">Pilier 1</p>
-            <h3 className="mt-2 text-2xl font-light tracking-tight text-foreground">Monitoring</h3>
-            <p className="mt-2 font-inter-tight text-base leading-relaxed text-mid-gray">
-              Cinq mesures, relevées chaque mois dans votre espace.
-            </p>
-            <ul className="mt-4 flex-1">
-              {SURVEILLE.map((s) => (
-                <li key={s.titre} className="border-t border-dark-gray py-2.5 font-inter-tight text-sm leading-snug">
-                  <span className="text-foreground">{s.titre}</span>
-                  <span className="text-mid-gray"> · {s.corps}</span>
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/espace-client"
-              className="mt-4 font-mono text-2xs uppercase tracking-[0.08em] text-accent-secondary no-underline hover:text-foreground"
-            >
-              Voir à quoi ressemble l&apos;espace en ligne →
-            </Link>
-          </div>
-          <div id="veille" className="flex flex-col p-6 lg:p-8">
-            <p className="font-mono text-2xs uppercase tracking-[0.14em] text-accent-secondary">Pilier 2</p>
-            <h3 className="mt-2 text-2xl font-light tracking-tight text-foreground">Veille techno en continu</h3>
-            <p className="mt-2 flex-1 font-inter-tight text-base leading-relaxed text-mid-gray">
-              Les composants installés chez vous sont suivis. Une faille publiée devient une alerte, puis une
-              correction ; deux lettres par mois disent ce qui change pour votre site.
-            </p>
-            {/* /veille fermée (ADR-043) : inscription Substack directe. */}
-            <a
-              href={NEWSLETTER_SUBSCRIBE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 font-mono text-2xs uppercase tracking-[0.08em] text-accent-secondary no-underline hover:text-foreground"
-            >
-              Lire la lettre de veille gratuite →
-            </a>
-          </div>
+        <div className="flex flex-col p-6 lg:p-8">
+          <ul>
+            {SURVEILLE.map((s) => (
+              <li key={s.titre} className="border-t border-dark-gray py-2.5 font-inter-tight text-sm leading-snug">
+                <span className="text-foreground">{s.titre}</span>
+                <span className="text-mid-gray"> · {s.corps}</span>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/espace-client"
+            className="mt-4 font-mono text-2xs uppercase tracking-[0.08em] text-accent-secondary no-underline hover:text-foreground"
+          >
+            Voir à quoi ressemble l&apos;espace en ligne →
+          </Link>
         </div>
       </BlueprintSection>
 
@@ -444,14 +407,14 @@ export default async function MaintenancePage({
             kicker="Par où commencer"
             title={
               <>
-                Voyez d&apos;abord <span className="text-accent-secondary">de quoi votre site est fait</span>.
+                Voyez d&apos;abord <span className="text-accent-secondary">où en est votre site</span>.
               </>
             }
-            description="L'analyse est gratuite et ne demande aucun accès : elle liste les composants de votre site et ceux qui sont à risque."
+            description="Les outils sont gratuits et sans inscription : situez votre site et votre projet avant d'en parler."
           />
           <div className="flex flex-wrap gap-3 lg:shrink-0">
-            <a href="/scan" className={HERO_BTN_PRIMARY}>
-              Analysez votre site
+            <a href="/outils" className={HERO_BTN_PRIMARY}>
+              Essayez les outils gratuits
               <ArrowRight size={14} />
             </a>
             <a href={CTA_CHAUD.href} target="_blank" rel="noopener noreferrer" className={HERO_BTN_SECONDARY}>

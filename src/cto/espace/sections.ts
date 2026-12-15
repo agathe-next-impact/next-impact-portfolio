@@ -28,7 +28,6 @@ export type ServiceCode =
   | "suivi-technique"
   | "actions"
   | "veille-personnalisee"
-  | "veille-technique"
   // « Prestations en cours » dans la fiche Notion : ouvre le groupe Contrats
   // (prestations, tarifs, règlements — le même écran que l'administration).
   | "prestations";
@@ -40,13 +39,11 @@ export type SectionKey =
   | "decisions"
   | "audit"
   | "site"
-  | "fiche-technique"
   | "apercus"
   | "cartographie"
   | "agir"
   | "propositions"
   | "veille"
-  | "veille-technique"
   | "documents"
   | "prestations"
   | "accompagnement";
@@ -105,12 +102,6 @@ export const SECTIONS: readonly Section[] = [
   { key: "documents", slug: "documents", label: "Documents", group: "missions", services: ["direction-technique"] },
 
   { key: "site", slug: "site", label: "État du site", group: "site", services: ["suivi-technique"] },
-  // L'inventaire relevé par Sentinelle : de quoi le site est fait, composant par
-  // composant. Il vivait au milieu de la veille technique ; c'est une réponse à
-  // « comment va mon site ? », donc sous Votre site. Offerte comme la veille
-  // technique (`veille-offerte.ts`) et, comme elle, hors navigation tant
-  // qu'aucun relevé n'existe.
-  { key: "fiche-technique", slug: "fiche-technique", label: "Fiche technique", group: "site", services: null },
   // Les maquettes et le site en développement, avec leur accès : ouverts dès
   // qu'une version est publiée, sans service à cocher. Un site en refonte
   // n'attend pas un abonnement pour être montré.
@@ -122,17 +113,6 @@ export const SECTIONS: readonly Section[] = [
   { key: "agir", slug: "agir", label: "Actions", group: "agir", services: null },
 
   { key: "veille", slug: "veille", label: "Lettres et alertes", group: "veille", services: null },
-  // La veille technique est offerte à l'ouverture de l'espace, à tout client
-  // (`veille-offerte.ts`) : l'entrée ne dépend plus d'un service coché. Tant
-  // qu'aucun relevé Sentinelle n'existe, elle reste hors de la navigation ;
-  // après la fin de la veille offerte, ce qui a été reçu reste lisible.
-  {
-    key: "veille-technique",
-    slug: "veille-technique",
-    label: "Veille technique",
-    group: "veille",
-    services: null,
-  },
 
   // Contrats : le commercial, séparé du pilotage. Ce qui attend votre accord
   // (propositions), puis ce qui est signé et court (prestations, avec tarif et
@@ -172,8 +152,6 @@ export interface Contents {
   apercus?: number;
   /** Vrai si un projet WP Umbrella est renseigné. */
   site: boolean;
-  /** Vrai si un client Sentinelle est relié. */
-  sentinelle?: boolean;
 }
 
 function hasContent(key: SectionKey, contents: Contents): boolean {
@@ -196,9 +174,6 @@ function hasContent(key: SectionKey, contents: Contents): boolean {
       return contents.propositions > 0;
     case "apercus":
       return (contents.apercus ?? 0) > 0;
-    case "veille-technique":
-    case "fiche-technique":
-      return contents.sentinelle === true;
     // Des tarifs ne s'ouvrent pas « parce qu'il y a du contenu » : seul le
     // service coché dans la fiche les montre, régime historique compris.
     case "prestations":
@@ -262,8 +237,7 @@ export const LEGACY_SLUGS: Record<string, SectionKey> = {
 // Un segment `synthese/` plutôt que le slug du groupe à la racine : « veille »
 // et « agir » y sont déjà des entrées, et leurs adresses sont en favori.
 //
-// Un groupe réduit à une seule entrée (Agir, toujours ; Veille sans veille
-// technique) n'a pas de synthèse : elle répéterait la page qu'elle résume.
+// Un groupe réduit à une seule entrée (Agir, Veille) n'a pas de synthèse : elle répéterait la page qu'elle résume.
 
 export const SYNTHESE_SEGMENT = "synthese";
 
@@ -280,7 +254,7 @@ export const GROUP_QUESTIONS: Record<SectionGroup, string> = {
   missions: "Où en est votre système : chantiers, décisions, audits et pièces remises.",
   site: "Comment va votre site, et de quoi votre système est fait.",
   agir: "Ce qui demande votre intervention, puis ce qui attend votre arbitrage.",
-  veille: "Ce qui change autour de vous, et ce qui concerne vos composants.",
+  veille: "Ce qui change autour de vous.",
   contrats: "Ce qui attend votre accord, et ce qui est signé.",
 };
 
@@ -335,14 +309,12 @@ export interface Informations {
   missions: number;
   /** À traiter et à arbitrer (les propositions ont leur entrée). */
   actions: number;
-  /** Lettres, digests et nouvelles de veille. */
+  /** Lettres et nouvelles de veille. */
   veille: number;
   /** Prestations signées, toutes étapes confondues. */
   prestations: number;
   /** Un relevé WP Umbrella existe (pas seulement un projet renseigné). */
   releveSite: boolean;
-  /** Un export Sentinelle existe (pas seulement un client relié). */
-  releveSentinelle: boolean;
 }
 
 /** Vrai si l'entrée n'a rien à montrer. Accueil, propositions et accompagnement ont toujours de quoi. */
@@ -366,9 +338,6 @@ function sansInformation(key: SectionKey, infos: Informations): boolean {
       return infos.actions === 0;
     case "veille":
       return infos.veille === 0;
-    case "veille-technique":
-    case "fiche-technique":
-      return !infos.releveSentinelle;
     case "prestations":
       return infos.prestations === 0;
     default:

@@ -44,16 +44,6 @@ export const PROPS = {
     services: "Services",
     /** Relation vers la ligne du pipeline « Veilles clients » (Organisations). */
     veilleOrganisation: "Veille — organisation",
-    /**
-     * UUID d'un client Sentinelle EXISTANT, à relier à la main (un abonné
-     * Stripe devenu client d'accompagnement). Vide : le provisionnement crée
-     * la fiche lui-même et garde l'identifiant en base.
-     */
-    sentinelleClientId: "ID Sentinelle",
-    /** Site surveillé par la veille technique (service « Veille technique »). */
-    watchedSite: "Site surveillé",
-    /** Adresse qui reçoit les alertes et lettres Sentinelle. */
-    watchContact: "Contact veille",
     /** D'où se calcule la fin de l'engagement initial (« Votre accompagnement »). */
     contractStart: "Début du contrat",
     /** Essentiel ou Actif ; vide sans suivi. */
@@ -215,7 +205,6 @@ export const PROPS = {
     veille: "Veille",
     number: "Numéro",
     period: "Période couverte",
-    /** Reprise telle quelle par le digest hebdomadaire. */
     action: "Action de la semaine",
   },
   persons: {
@@ -229,8 +218,6 @@ export const PROPS = {
     name: "Site",
     url: "URL",
     wpUmbrellaProjectId: "ID projet WP Umbrella",
-    /** Case : ce site entre aussi dans la veille technique (Sentinelle). */
-    watch: "Veille",
     /** Essentiel ou Actif ; vide = la formule de la fiche client. */
     suiviFormule: "Formule suivi",
     /** Case : site non supervisé, même avec un ID projet WP Umbrella. */
@@ -294,7 +281,6 @@ export function siteRow(page: NotionPage): {
   name: string | null;
   url: string | null;
   wpUmbrellaProjectId: number | null;
-  watch: boolean;
   suiviFormule: string | null;
   sansSuivi: boolean;
   order: number;
@@ -304,7 +290,6 @@ export function siteRow(page: NotionPage): {
     name: p.text(page, PROPS.sites.name),
     url: p.url(page, PROPS.sites.url),
     wpUmbrellaProjectId: projet !== null && Number.isInteger(projet) && projet > 0 ? projet : null,
-    watch: p.checkbox(page, PROPS.sites.watch),
     // Seules les formules publiées passent, comme pour la fiche client.
     suiviFormule: ((formule) => (formule === "Essentiel" || formule === "Actif" ? formule : null))(
       p.select(page, PROPS.sites.suiviFormule),
@@ -368,7 +353,6 @@ export const SERVICE_CODES: Record<string, string> = {
   "veille personnalisee": "veille-personnalisee",
   "prestations en cours": "prestations",
   audit: "audit",
-  "veille technique": "veille-technique",
 };
 
 /**
@@ -609,27 +593,6 @@ export function servicesOuverts(
   maintenant: Date,
 ): Record<string, string> {
   return Object.fromEntries(codes.map((code) => [code, avant[code] ?? maintenant.toISOString()]));
-}
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * L'identifiant Sentinelle saisi sur la fiche, ou null s'il est vide ou mal
- * formé. Un UUID tronqué au copier-coller ne doit pas devenir une requête vers
- * l'export d'un autre client : il est écarté, et la synchro le signale.
- */
-/** Le site surveillé et le contact de la veille technique, tels que la fiche les porte. */
-export function clientWatch(page: NotionPage): { site: string | null; contact: string | null } {
-  return {
-    site: p.url(page, PROPS.clients.watchedSite),
-    contact: p.email(page, PROPS.clients.watchContact),
-  };
-}
-
-export function clientSentinelleId(page: NotionPage): { id: string | null; invalid: boolean } {
-  const value = p.text(page, PROPS.clients.sentinelleClientId)?.trim() ?? "";
-  if (!value) return { id: null, invalid: false };
-  return UUID.test(value) ? { id: value.toLowerCase(), invalid: false } : { id: null, invalid: true };
 }
 
 export function personName(page: NotionPage): string | null {

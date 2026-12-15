@@ -55,8 +55,14 @@ export const HERO_VIDEOS = {
  */
 export const RDV_HREF = ECHANGE_URL;
 
-/** L'analyse du site : bouton froid de la Refonte WordPress. Hors app/[locale]/ : balise <a>. */
-export const SCAN_HREF = "/scan";
+/**
+ * Les outils gratuits : bouton froid des pages de prestations (l'analyse /scan
+ * est retirée le 2026-12-15). Balise <a> : la version anglaise est fermée.
+ */
+export const OUTILS_HREF = "/outils";
+
+/** Libellé fixe du bouton froid (charte). */
+export const OUTILS_LABEL = "Essayez les outils gratuits";
 
 // ─── Vitrine évolutive ───────────────────────────────────────────────────────
 

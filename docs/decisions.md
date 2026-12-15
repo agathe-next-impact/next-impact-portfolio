@@ -1249,3 +1249,63 @@ remplace « Projets de sites vitrines », puis « Sites vitrine basés sur les
 preuves », essayés le même jour. Le sous-titre « Création & Refonte » reste. La
 balise title de la home (« Studio digital : vitrine évolutive ou refonte
 WordPress ») n'est pas modifiée.
+
+## ADR-048 — 2026-12-15 — Retrait de Sentinelle
+
+Demande d'Agathe : supprimer du dépôt tout ce qui relève de Sentinelle (veille
+technique par abonnement). Trois arbitrages du même jour :
+
+- **L'analyse de site `/scan` reste** : c'est le CTA froid du site. Elle est
+  extraite de Sentinelle vers `src/scan/` (scanner, diagnostic en quatre
+  cases, envoi de l'audit, rétention RGPD des scans), `app/(scan)/`,
+  `app/api/scan/` et `app/api/inngest/` (alias `@scan/*`, typecheck
+  `npm run typecheck:scan`). Le rapport n'affiche plus ni lettre-échantillon
+  ni inscription. L'e-mail d'audit part par le transport du site
+  (`lib/sendMail.ts`), sous la marque Next Impact. La base garde la seule
+  table `scans` dans le schéma (`drizzle.config.ts` filtre sur `scans`) ; les
+  anciennes tables de Sentinelle restent en base jusqu'à leur suppression à
+  la main.
+- **L'espace CTO perd tout ce qui venait de Sentinelle** : veille technique,
+  fiche technique, alertes, provisionnement, digest hebdomadaire (qui n'était
+  fait que de la veille technique), service « Veille technique ».
+- **Le suivi et maintenance ne promet plus de veille** : plus de « veille en
+  continu, Sentinelle incluse » dans les paliers, `/tarifs`, la page
+  `/maintenance-wordpress` (section « La base de la qualité » ramenée au
+  monitoring, FAQ veille retirée), les packs, le JSON-LD et les llms. La
+  veille en continu (`VEILLE.continu`) n'est plus portée que par l'expert
+  technique externalisé. La veille technique et stratégique de première
+  analyse, dans l'audit et les prestations, ne change pas.
+
+`/sentinelle` redirige en 301 vers `/maintenance-wordpress`. La page de
+confidentialité ne décrit plus que l'analyse de site (§ 8). Les mentions de
+Sentinelle dans les ADR précédents et les documents datés restent : c'est un
+journal.
+
+## ADR-049 — 2026-12-15 — Retrait de l'analyse de site `/scan`
+
+Demande d'Agathe, le même jour que l'ADR-048 : supprimer le scan et les liens
+qui y mènent. Arbitrage : le CTA froid devient **les outils gratuits
+`/outils`**, libellé fixe « Essayez les outils gratuits » (EN « Try the free
+tools »). Le site garde ainsi ses deux températures (outils gratuits, échange
+gratuit).
+
+- Supprimés : `src/scan/`, `app/(scan)/`, `app/api/scan/`, `app/api/inngest/`
+  (le scan était la seule tâche Inngest), `tsconfig.scan.json`,
+  `drizzle.config.ts` (`db:studio` pointe sur la config CTO), les dépendances
+  `inngest`, `@anthropic-ai/sdk`, `@react-email/components` et
+  `@react-email/render`, l'action reCAPTCHA `site_scan`, les variables
+  d'environnement du scan.
+- `/scan`, `/scan/<id>`, leurs variantes `/en`, `/audit-site-web` et
+  `/audit-site-ia` redirigent en 301 vers `/outils`. `/scan` sort du sitemap,
+  de robots.txt, du matcher du proxy et des llms.
+- Tous les boutons et liens vers `/scan` mènent à `/outils`, et leur texte ne
+  promet plus d'analyse (ni rapport par e-mail, ni comparaison avec les
+  concurrents).
+- La politique de confidentialité perd sa section « Analyse de site » ; le
+  § 8 devient « Contact ».
+- La table `scans` reste en base, sans purge automatique : à supprimer à la
+  main (ou vider), comme les anciennes tables de Sentinelle.
+
+Amendés : charte (CTA froid, libellés fixes, héros, navigation), CLAUDE.md,
+agent `coherence-seo-geo`. L'ADR-048, qui conservait `/scan`, reste tel quel :
+c'est un journal.

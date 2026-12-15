@@ -22,7 +22,6 @@ import { CTA_CHAUD, CTA_ECHANGE } from "@/lib/visio-conseil";
 //
 // L'espace des accompagnements (/espace-direction, src/cto/) vit hors de
 // app/[locale]/ : balise <a>, jamais le Link i18n (qui donnerait /en/espace…).
-// Le lien vers l'espace abonné Sentinelle a été retiré de cette page.
 //
 // Aucune capture d'un vrai client : l'aperçu est une vidéo de présentation
 // (YouTube Short, intégrée en nocookie). Les rubriques décrites reprennent celles de l'espace (src/cto/espace/
@@ -117,7 +116,7 @@ const PAR_OFFRE = [
   {
     offre: "Suivi et maintenance",
     href: MAINTENANCE_PATH,
-    ouvre: "L'état de votre site mesure par mesure, les rapports mensuels, les lettres Sentinelle.",
+    ouvre: "L'état de votre site mesure par mesure, et les rapports mensuels.",
   },
   {
     offre: "Expert technique externalisé",
@@ -258,14 +257,14 @@ export default async function EspaceClientPage({
             kicker="Pas encore client"
             title={
               <>
-                Commencez par <span className="text-accent-secondary">analyser votre site</span>.
+                Commencez par <span className="text-accent-secondary">situer votre site</span>.
               </>
             }
-            description="Gratuit, deux minutes, aucun accès demandé."
+            description="Des outils gratuits, sans inscription."
           />
           <div className="flex flex-wrap gap-3 lg:shrink-0">
-            <a href="/scan" className={HERO_BTN_PRIMARY}>
-              Analysez votre site
+            <a href="/outils" className={HERO_BTN_PRIMARY}>
+              Essayez les outils gratuits
               <ArrowRight size={14} />
             </a>
             <a href={CTA_CHAUD.href} target="_blank" rel="noopener noreferrer" className={HERO_BTN_SECONDARY}>

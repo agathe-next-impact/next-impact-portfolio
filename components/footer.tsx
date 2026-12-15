@@ -45,15 +45,15 @@ export default function Footer({
   variant = "site",
 }: {
   /**
-   * `"product"` — footer rendu hors du site localisé (pages Sentinelle
-   * `/scan`). Deux éléments de la ligne utilitaire y sont masqués, pour la même
-   * raison que le lien `/espace` ci-dessous est une balise `<a>` brute :
+   * `"product"` — footer rendu hors du site localisé (aucune page ne l'emploie depuis
+   * le retrait de `/scan`, 2026-12-15). Deux éléments de la ligne utilitaire y sont masqués, pour la même
+   * raison que le lien `/espace-direction` ci-dessous est une balise `<a>` brute :
    *
-   * · le **sélecteur de langue** — `/scan` n'existe pas sous `/en`, la bascule
+   * · le **sélecteur de langue** — la page n'existe pas sous `/en`, la bascule
    *   produirait un 404 ;
    * · le **bouton « Cookies »** — il rouvre le bandeau de consentement, qui
-   *   n'est pas monté sur les pages produit (aucun traçage : voir
-   *   `docs/sentinelle/plan-mise-en-oeuvre.md` §9). Sans lui, il ne fait rien.
+   *   n'est pas monté hors du site localisé (aucun traçage). Sans lui, il
+   *   ne fait rien.
    *
    * Le rendu du site est inchangé : c'est la valeur par défaut.
    */

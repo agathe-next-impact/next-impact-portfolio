@@ -12,7 +12,6 @@ import {
   CTO_NOTICE_MONTHS,
   CTO_TIERS,
 } from "@/lib/cto-externalise";
-import { OFFER_AMOUNT_CENTS, OFFER_ISSUES_PER_MONTH } from "@/lib/sentinelle-offer";
 import { NEWSLETTER_SUBSCRIBE_URL } from "@/lib/newsletter";
 import {
   MAINTENANCE_COMMITMENT,
@@ -124,12 +123,11 @@ function readDirectoryEntries(root: string, urlPrefix: string): MarkdownEntry[] 
 // Three moments: Diagnose, Evolve, Manage (ADR-013), read by situation since
 // ADR-014: three needs, seven situations, one pack per situation. A pack is NOT
 // one more offer: it puts catalogue lines in order and gives their budget. The
-// catalogue stays at seven lines. Sentinelle sits OUTSIDE the catalogue: it is
-// described on its own, with its page and its price.
+// catalogue stays at seven lines.
 //
 // No offer name, no price and no budget is copied here: each one is read from
 // its source (lib/visio-conseil.ts, lib/trajectoires.ts,
-// lib/cto-externalise.ts, lib/sentinelle-offer.ts, lib/maintenance-offer.ts,
+// lib/cto-externalise.ts, lib/maintenance-offer.ts,
 // lib/situations.ts), so this file follows the displayed content when a name,
 // a price or a situation changes.
 //
@@ -137,7 +135,6 @@ function readDirectoryEntries(root: string, urlPrefix: string): MarkdownEntry[] 
 // MAINTENANCE_PRIX_VALIDES. While the flag is false (page in noindex), the
 // offer is left out of this file; it comes in when the flag turns true. Pack
 // pages display a care budget: they follow the same flag.
-const SENTINELLE_PRICE = OFFER_AMOUNT_CENTS / 100;
 
 const price = (amount: number) => formatEuros(amount, "en");
 
@@ -205,23 +202,19 @@ const maintenanceGrid = MAINTENANCE_GRID_COLUMNS.map((col) => {
 }).join("; ");
 
 const maintenanceSummary = MAINTENANCE_PRIX_VALIDES
-  ? `care and maintenance (two tiers, from ${price(MAINTENANCE_PRICE_VALUE)} excl. VAT per month depending on the type of site, continuous watch with Sentinelle included) and `
+  ? `care and maintenance (two tiers, from ${price(MAINTENANCE_PRICE_VALUE)} excl. VAT per month depending on the type of site) and `
   : "";
 
 const maintenanceOffer = MAINTENANCE_PRIX_VALIDES
-  ? `- Care and maintenance (two tiers, from ${price(MAINTENANCE_PRICE_VALUE)}/month): someone keeps the site running. Uptime monitored, daily backup, checked updates, vulnerabilities fixed, a monthly report in the online workspace. Continuous watch on the installed components, with Sentinelle included. Two tiers, ${maintenanceTier("essentiel").name.en} and ${maintenanceTier("actif").name.en}, for every type of site. Monthly grid: ${maintenanceGrid}. A headless site or a web app means two environments to keep running, each with its own updates. ${MAINTENANCE_COMMITMENT.en} Care starts with a review of the site. Presented on ${baseUrl}${MAINTENANCE_PATH} (French only), the page of the Manage moment, alongside the outsourced technical expert.
+  ? `- Care and maintenance (two tiers, from ${price(MAINTENANCE_PRICE_VALUE)}/month): someone keeps the site running. Uptime monitored, daily backup, checked updates, vulnerabilities fixed, a monthly report in the online workspace. Two tiers, ${maintenanceTier("essentiel").name.en} and ${maintenanceTier("actif").name.en}, for every type of site. Monthly grid: ${maintenanceGrid}. A headless site or a web app means two environments to keep running, each with its own updates. ${MAINTENANCE_COMMITMENT.en} Care starts with a review of the site. Presented on ${baseUrl}${MAINTENANCE_PATH} (French only), the page of the Manage moment, alongside the outsourced technical expert.
 `
   : "";
 
 const maintenanceKeyUrl = MAINTENANCE_PRIX_VALIDES
-  ? `- WordPress maintenance, maintain and evolve over time (the Manage moment page, French only: care and maintenance, with monitoring, backups, checked updates, monthly report, continuous watch with Sentinelle included, two tiers ${maintenanceTier("essentiel").name.en} and ${maintenanceTier("actif").name.en}, grid by type of site, from ${price(MAINTENANCE_PRICE_VALUE)}/month, tiers detailed on /packs/site-a-tenir; and the outsourced technical expert, two tiers ${CTO_REFERENT.name.en} and ${CTO_DIRECTION.name.en}, from ${price(CTO_PRICE_VALUE)}/month, tiers detailed on /packs/decisions-techniques and /cto-externalise): ${baseUrl}${MAINTENANCE_PATH}
+  ? `- WordPress maintenance, maintain and evolve over time (the Manage moment page, French only: care and maintenance, with monitoring, backups, checked updates, monthly report, two tiers ${maintenanceTier("essentiel").name.en} and ${maintenanceTier("actif").name.en}, grid by type of site, from ${price(MAINTENANCE_PRICE_VALUE)}/month, tiers detailed on /packs/site-a-tenir; and the outsourced technical expert, two tiers ${CTO_REFERENT.name.en} and ${CTO_DIRECTION.name.en}, from ${price(CTO_PRICE_VALUE)}/month, tiers detailed on /packs/decisions-techniques and /cto-externalise): ${baseUrl}${MAINTENANCE_PATH}
 `
   : "";
 
-// No offer name and no link while care and maintenance is left out of this file.
-const sentinelleIncluded = MAINTENANCE_PRIX_VALIDES
-  ? "included in care and maintenance"
-  : "included in site care";
 // The included months of care are displayed on the path pages and on /tarifs.
 // The web service pages (/landing-evolutive, /refonte-wordpress) no longer
 // announce them since ADR-047: the sentence says where they are displayed and
@@ -235,10 +228,9 @@ const careIncluded =
 
 // ─── Technical and strategic watch (ADR-014) ────────────────────────────────
 // Defined once, in VEILLE (lib/situations.ts): this file quotes it, it does not
-// rewrite it. Where each form applies follows the care flag, like the rest.
-const watchContinuousWhere = MAINTENANCE_PRIX_VALIDES
-  ? `${lowerFirst(VEILLE.continu.ou.en)} (the outsourced technical expert)`
-  : "in the outsourced technical expert";
+// rewrite it. The continuous watch is carried by technical direction only
+// (ADR-048).
+const watchContinuousWhere = `${lowerFirst(VEILLE.continu.ou.en)} (the outsourced technical expert)`;
 
 const watchSection = `- ${VEILLE["premiere-analyse"].label.en}, ${lowerFirst(VEILLE["premiere-analyse"].ou.en)}. As the site defines it: "${VEILLE["premiere-analyse"].detail.en}"
 - ${VEILLE.continu.label.en}, ${watchContinuousWhere}. As the site defines it: "${VEILLE.continu.detail.en}"`;
@@ -345,7 +337,7 @@ ${entry.content}
 
 ## Entity Summary
 
-Next Impact is a digital studio in France led by Agathe Karinthi-Martin: showcase website creation and WordPress redesign. The home page, the main menu ("Studio digital") and the web services page present two web services, one per starting point, each with its own offer page: ${landingSummary} to launch a project or test a market, ${refonteWpSummary} for a site that has aged. Price and timeline are written before starting, speed is measured, and there is a single point of contact from quote to launch. AI is a method argument (the human frames, AI executes), not the pitch. ${packsSummary}The /tarifs page and the paths present the catalogue in three moments, seven offers. Diagnose, before choosing: a free 15-minute call, audit + roadmap (${AUDIT_PRICE}). Evolve, three services at a fixed price for a redesign or a new site (${trajectoireSummary}); the Redesign is the service sold on the ${REFONTE_WP.path} page. Manage, once the site is live: ${maintenanceSummary}the outsourced technical expert (two tiers, from €${CTO_PRICE_VALUE} excl. VAT per month), for organisations that need ongoing technical direction without hiring. The ${LANDING.nom} is not listed on /tarifs: its price is on its own page. Every catalogue offer carries a technical and strategic watch: a first analysis in the audit + roadmap and in the three services, a continuous watch in the subscriptions of the Manage moment. Outside the catalogue: the free tech newsletter (Substack); and Sentinelle (the tech watch letter on the client's own site, personalized watch on the site's components, €${SENTINELLE_PRICE} per month), subscribed from the free site analysis report and ${sentinelleIncluded}. Signaux Faibles, the strategic watch run by AI agents, is presented as a case study, neither an offer nor priced. The /conseil page carries the two offers of the Diagnose moment in order of increasing commitment (free 15-minute call #choix-techno-ia, audit + roadmap #architecture-projet-ia); a closing banner points to the outsourced technical expert, which is detailed and subscribed on /cto-externalise. Legal entity: sole proprietorship Agathe Karinthi-Martin, French company register SIREN 532 675 386. Core expertise: showcase websites and landing pages, WordPress redesign, WordPress headless, Next.js, Astro, React, TypeScript, PostgreSQL, PWA, technical debt, SEO, technology watch (Master's degree in Technology Watch and Innovation, Aix-Marseille) and project scoping. Verifiable proof: 25+ projects delivered since 2020, ${caseStudies.length} documented case studies${demoNote}, PageSpeed score raised from 45 to 98 after redesign (Proditec case study), featured in Le Figaro (May 2026).
+Next Impact is a digital studio in France led by Agathe Karinthi-Martin: showcase website creation and WordPress redesign. The home page, the main menu ("Studio digital") and the web services page present two web services, one per starting point, each with its own offer page: ${landingSummary} to launch a project or test a market, ${refonteWpSummary} for a site that has aged. Price and timeline are written before starting, speed is measured, and there is a single point of contact from quote to launch. AI is a method argument (the human frames, AI executes), not the pitch. ${packsSummary}The /tarifs page and the paths present the catalogue in three moments, seven offers. Diagnose, before choosing: a free 15-minute call, audit + roadmap (${AUDIT_PRICE}). Evolve, three services at a fixed price for a redesign or a new site (${trajectoireSummary}); the Redesign is the service sold on the ${REFONTE_WP.path} page. Manage, once the site is live: ${maintenanceSummary}the outsourced technical expert (two tiers, from €${CTO_PRICE_VALUE} excl. VAT per month), for organisations that need ongoing technical direction without hiring. The ${LANDING.nom} is not listed on /tarifs: its price is on its own page. The technical and strategic watch sets apart the offers that carry it: a first analysis in the audit + roadmap and in the three services, a continuous dedicated watch in the outsourced technical expert. Care and maintenance does not include one. Outside the catalogue: the free tech newsletter (Substack). Signaux Faibles, the strategic watch run by AI agents, is presented as a case study, neither an offer nor priced. The /conseil page carries the two offers of the Diagnose moment in order of increasing commitment (free 15-minute call #choix-techno-ia, audit + roadmap #architecture-projet-ia); a closing banner points to the outsourced technical expert, which is detailed and subscribed on /cto-externalise. Legal entity: sole proprietorship Agathe Karinthi-Martin, French company register SIREN 532 675 386. Core expertise: showcase websites and landing pages, WordPress redesign, WordPress headless, Next.js, Astro, React, TypeScript, PostgreSQL, PWA, technical debt, SEO, technology watch (Master's degree in Technology Watch and Innovation, Aix-Marseille) and project scoping. Verifiable proof: 25+ projects delivered since 2020, ${caseStudies.length} documented case studies${demoNote}, PageSpeed score raised from 45 to 98 after redesign (Proditec case study), featured in Le Figaro (May 2026).
 
 ## Web Services (Studio digital)
 
@@ -359,19 +351,15 @@ ${packsSection}## Offer Architecture
 
 The catalogue of the /tarifs page: seven offers, arranged in three moments, Diagnose, Evolve, Manage; paths assemble them. The ${LANDING.nom}, described above, has been added since 21 November 2026; it is not listed on /tarifs, its price is on its own page. The paths and every price and tier of the catalogue: ${baseUrl}/tarifs.
 
-### ${VEILLE_TITRE.en} (what sets each offer apart)
+### ${VEILLE_TITRE.en} (what sets apart the offers that carry it)
 
 Technical: what threatens what the client already runs. Strategic: what the context makes possible and the site does not do yet. It takes two forms.
 
 ${watchSection}
 
-### Free entry point
-
-- Free site analysis: one address, no access requested, the result by email. The site compared with its competitors, what it does for the business, what it is made of (CMS, plugins, server, libraries), what is at risk, and the service that fits the situation. At ${baseUrl}/scan (French only).
-
 ### Diagnose (before choosing: two one-off offers)
 
-- 15-minute call: free, no commitment. Fifteen minutes on a video call to lay out the situation and know where to start (site analysis, audit + roadmap or a quote). Booked online from ${baseUrl}/conseil#choix-techno-ia; it is also where the "Free call" button leads across the site.
+- 15-minute call: free, no commitment. Fifteen minutes on a video call to lay out the situation and know where to start (audit + roadmap or a quote). Booked online from ${baseUrl}/conseil#choix-techno-ia; it is also where the "Free call" button leads across the site.
 - Audit + roadmap (${AUDIT_PRICE}): audit report (performance, security, technical debt, plugins, hosting), a first technical and strategic watch analysis, costed recommendations, a step-by-step roadmap and a 1-hour debrief by video call. The document serves even if the work goes to someone else. Presented on ${baseUrl}/conseil#architecture-projet-ia.
 
 ### AI watch agents (outside the catalogue, no price)
@@ -386,16 +374,12 @@ Two watches, prepared by AI agents and reviewed by a human. Neither is a catalog
 The three catalogue services, as /tarifs and the path pages present them. Each carries a single name, the technical name as a subtitle, and starts with a first technical and strategic watch analysis. The home page and the web services page now present only one of them, the Redesign, under the name ${REFONTE_WP.nom} (see "Web Services" above); ${TRAJECTOIRES["forfait-classique"].name.en} and ${TRAJECTOIRES["forfait-webapp"].name.en} keep the page of their path.
 
 ${careIncluded}- ${trajectoireLabel("forfait-classique")}: the existing WordPress site is kept and brought up to standard (speed, plugin clean-up, security, hosting), with no rebuild and no new theme. Presented on ${trajectoireUrl("forfait-classique")}.
-- ${trajectoireLabel("forfait-headless")}: the site is rebuilt and the team still publishes in WordPress. Two variants on an equal footing, chosen according to the situation (the site analysis decides): ${refonteVariants}. Recommended service. Presented on ${trajectoireUrl("forfait-headless")}.
+- ${trajectoireLabel("forfait-headless")}: the site is rebuilt and the team still publishes in WordPress. Two variants on an equal footing, chosen according to the situation: ${refonteVariants}. Recommended service. Presented on ${trajectoireUrl("forfait-headless")}.
 - ${trajectoireLabel("forfait-webapp")}: web and/or mobile platform when the site has become a working tool. Presented on ${trajectoireUrl("forfait-webapp")}.
 
 ### Manage (subscriptions, once the site is live)
 
 ${maintenanceOffer}- Outsourced technical expert (two tiers, from €${CTO_PRICE_VALUE}/month, ${CTO_MIN_MONTHS}-month commitment then rolling monthly with ${CTO_NOTICE_MONTHS} months' notice): technical direction on shared time for the customer-facing digital estate of a company with no technical profile in-house. Someone who decides, writes it down, steers the vendors and answers for what is decided, and who proposes every month what should evolve. Adviser tier, ${price(CTO_REFERENT.price)}/month: a one-hour committee each month, decisions in writing within 48h, a quarterly roadmap, a dedicated watch of one page a month, three qualified evolutions a quarter, one opportunity review a year, quote review. Technical direction tier, ${price(CTO_DIRECTION.price)}/month: a two-hour committee, decisions within 24h, a continuously updated roadmap, a dedicated watch of one page a month plus a same-day alert, three costed evolutions a month, two opportunity reviews a year, vendor scoping and follow-up, four hours of implementation a month. The watch is continuous here: what puts at risk what already runs, and what the system could do and does not do yet. No retainer starts without the audit + roadmap first. Deliverables: system map, dated and budgeted roadmap, record of technical decisions, quote review with a costed alternative, three-year technology budget, continuity plan and handover pack, register of proposed evolutions, opportunity review. Scope: the website and web applications, online data and tools (CRM, emailing, forms, payments, appointment booking), AI components, hosting, security and compliance of those systems, vendors and the contracts that go with them. Detailed and subscribed on ${baseUrl}/cto-externalise, the reference page for this offer.
-
-### Outside the catalogue: Sentinelle
-
-- Sentinelle (€${SENTINELLE_PRICE}/month, cancel at any time, no notice): not a catalogue offer. It is subscribed from the free site analysis report (${baseUrl}/scan) and is ${sentinelleIncluded}. It is a tech watch letter on the client's project: ${OFFER_ISSUES_PER_MONTH} letters a month (on the 1st and the 15th), by email, prepared with AI and reviewed by a human before sending. Each letter has four parts: what changed (dated and sourced facts: vulnerability, end of support, new rule), the site in twelve points each concluded by act, watch or not concerned, three actions at most in order of urgency, and what comes next (three scenarios, consolidate, evolve or rebuild, with their order of cost, a six-month schedule and three questions to ask the provider). Between two letters, an alert if a severe vulnerability hits a version actually installed. Sentinelle warns and advises, it does not intervene on the site. Based on the site's public elements.
 
 ### Included
 
@@ -413,12 +397,11 @@ ${maintenanceKeyUrl}- Outsourced technical expert (monthly technical direction, 
 - ${LANDING.nom}, a premium landing page (${formatEuros(LANDING.priceValue, "en")} excl. VAT, copy and visuals included, live in ${LANDING.delaiSemaines} weeks; each extra page €${LANDING.extensionPriceValue} excl. VAT, fixed price; French only): ${baseUrl}${LANDING.path}
 - Refonte WordPress, WordPress redesign (content kept, the team still publishes in WordPress; two options on an equal footing: ${FORMULES.map((f) => `${f.slug === "sur-mesure" ? "custom theme" : "headless"} from ${formatEuros(f.variante.priceValue, "en")} excl. VAT, ${f.semaines} weeks`).join("; ")}; French only): ${baseUrl}${REFONTE_WP.path}
 - Headless WordPress pillar page (one of the two Redesign variants, alongside custom WordPress): ${baseUrl}/wordpress-headless
-- Free site analysis (compared with competitors, components, what is at risk, the fitting service; result by email, no access requested; French only): ${baseUrl}/scan
 - Prices (the paths by need with their budget, then every offer and tier of the catalogue, by moment; French only): ${baseUrl}/tarifs
 - Client area (tour of the online workspace and client logins): ${baseUrl}/espace-client
 - Case studies (projects delivered, the decision made, results; the list is arranged by offer in ${ONGLET_ORDER.length} tabs, ${ONGLET_ORDER.map((onglet) => frMessages.realisations.tabs[onglet]).join(", ")}; a demo carries a "Démo" label; the Signaux Faibles case study, ${baseUrl}/etudes-de-cas/signaux-faibles, stays online outside the list): ${baseUrl}/etudes-de-cas
 - Documentation (decision hub "Which web tech?"): ${baseUrl}/documentation
-- Tools (free decision tools, no sign-up): ${baseUrl}/outils
+- Tools (free decision tools, no sign-up; where the "Try the free tools" button leads across the site): ${baseUrl}/outils
 - Blog (data-backed field lessons and comparisons): ${baseUrl}/blog
 - About (Agathe Karinthi-Martin, background and method): ${baseUrl}/a-propos
 - Be found in the AI era (SEO & GEO section): ${baseUrl}/documentation/etre-trouve

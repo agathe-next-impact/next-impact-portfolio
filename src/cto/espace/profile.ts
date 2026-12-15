@@ -16,8 +16,6 @@ export interface ClientProfile {
   services: string[] | null;
   tier: string;
   hasSite: boolean;
-  /** Vrai si un client Sentinelle est relié (colonne Notion « ID Sentinelle »). */
-  hasSentinelle: boolean;
   /** État de l'accompagnement : les suggestions ne s'adressent qu'à un accompagnement actif. */
   status: string;
   /** Début du contrat, pour la fin d'engagement de « Votre accompagnement ». */
@@ -42,7 +40,6 @@ export async function clientProfile(clientId: string): Promise<ClientProfile> {
     .select({
       services: ctoClients.services,
       tier: ctoClients.tier,
-      sentinelleClientId: ctoClients.sentinelleClientId,
       status: ctoClients.status,
       contractStart: ctoClients.contractStart,
       suiviFormule: ctoClients.suiviFormule,
@@ -60,7 +57,6 @@ export async function clientProfile(clientId: string): Promise<ClientProfile> {
     services: row?.services ?? null,
     tier: row?.tier ?? "direction",
     hasSite,
-    hasSentinelle: Boolean(row?.sentinelleClientId),
     status: row?.status ?? "actif",
     contractStart: row?.contractStart ?? null,
     suiviFormule: row?.suiviFormule ?? null,

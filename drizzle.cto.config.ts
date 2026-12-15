@@ -25,9 +25,9 @@ export default {
   out: "./src/cto/db/migrations",
   dialect: "postgresql",
   dbCredentials: { url },
-  // Sans ce filtre, `drizzle-kit generate` verrait les tables Sentinelle déjà
-  // présentes en base comme des tables « à supprimer », puisqu'elles n'existent
-  // pas dans CE schéma. Le filtre borne son champ de vision aux tables et types
+  // Sans ce filtre, `drizzle-kit generate` verrait les autres tables déjà
+  // présentes en base (`scans`, anciennes tables Sentinelle) comme des tables
+  // « à supprimer », puisqu'elles n'existent pas dans CE schéma. Le filtre borne son champ de vision aux tables et types
   // de l'espace CTO.
   tablesFilter: ["cto_*"],
   verbose: true,

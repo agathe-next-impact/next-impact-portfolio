@@ -10,7 +10,7 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-export async function sendMail({ to, subject, html, attachments }: { to: string | string[], subject: string, html: string, attachments?: any[] }) {
+export async function sendMail({ to, subject, html, text, attachments }: { to: string | string[], subject: string, html: string, text?: string, attachments?: any[] }) {
   const from = `"Next Impact" <${process.env.NODEMAILER_USER}>`;
 
   return transporter.sendMail({
@@ -18,6 +18,7 @@ export async function sendMail({ to, subject, html, attachments }: { to: string 
     to,
     subject,
     html,
+    ...(text ? { text } : {}),
     attachments,
   });
 }

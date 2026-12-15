@@ -18,7 +18,7 @@ import { CTA_ECHANGE } from "@/lib/visio-conseil";
 // appartiennent à chaque page de pack.
 const META_TITLE = "Offres par situation : décider, faire évoluer, agir dans la durée";
 const META_DESCRIPTION =
-  "Partez de votre besoin, reconnaissez votre situation : chaque parcours dit ce qui vient avant, pendant et après, avec son budget et sa veille.";
+  "Partez de votre besoin, reconnaissez votre situation : chaque parcours dit ce qui vient avant, pendant et après, avec son budget calculé poste par poste.";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // /packs : l'offre par situation (charte v1.6, ADR-014). Le visiteur part de
@@ -104,14 +104,14 @@ export default async function PacksPage({
         }
         actions={
           <>
-            {/* L'échange gratuit en premier (Calendly, nouvel onglet) ; /scan vit
-                hors de app/[locale]/ : balise <a>, pas le Link i18n. */}
+            {/* L'échange gratuit en premier (Calendly, nouvel onglet), puis les
+                outils gratuits. */}
             <a href={CTA_ECHANGE.href} target="_blank" rel="noopener noreferrer" className={HERO_BTN_PRIMARY}>
               {CTA_ECHANGE.label.fr}
               <ArrowRight size={14} />
             </a>
-            <a href="/scan" className={HERO_BTN_SECONDARY}>
-              Analysez votre site
+            <a href="/outils" className={HERO_BTN_SECONDARY}>
+              Essayez les outils gratuits
             </a>
           </>
         }

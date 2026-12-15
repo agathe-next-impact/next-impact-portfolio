@@ -35,8 +35,8 @@ import {
 // Une règle traverse tout le fichier : **l'état du client est vérifié à chaque
 // résolution de session, jamais seulement à la connexion.** Sans cela, clore un
 // accompagnement laisserait les sessions déjà ouvertes courir jusqu'à leur
-// échéance — c'est exactement le défaut constaté sur l'espace Sentinelle, et il
-// n'a pas sa place sur un espace qui porte des contrats et des budgets.
+// échéance, ce qui n'a pas sa place sur un espace qui porte des contrats et
+// des budgets.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -123,10 +123,8 @@ function personSelection() {
  * passkeys et ses sessions ; l'écran de connexion envoie un lien par ligne.
  * Ordre stable (entreprise, nom) : c'est celui de l'e-mail qui les liste.
  *
- * Les personnes révoquées ne sont PAS renvoyées : contrairement à Sentinelle,
- * qui laisse volontairement un abonné résilié consulter son espace pendant la
- * fenêtre de réactivation, une personne révoquée ici a quitté l'entreprise
- * cliente. L'accompagnement, lui, peut très bien continuer sans elle.
+ * Les personnes révoquées ne sont PAS renvoyées : une personne révoquée a
+ * quitté l'entreprise cliente. L'accompagnement, lui, peut très bien continuer sans elle.
  *
  * L'état du client n'est pas filtré ici : un espace `clos` doit produire un
  * refus explicite et journalisé, pas une adresse « inconnue ».

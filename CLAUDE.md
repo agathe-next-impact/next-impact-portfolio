@@ -9,7 +9,7 @@
 > garde-fous. Journal des arbitrages : ./docs/decisions.md (ADR-007/ADR-010
 > pour l'Expert technique externalisé, ADR-012 pour les trois moments et le
 > suivi et maintenance, ADR-013 pour la simplification : sept lignes, moments
-> renommés, Sentinelle hors catalogue ; ADR-014 pour l'offre par situation :
+> renommés ; ADR-014 pour l'offre par situation :
 > sept packs sous `/packs` (Audit ajouté en Diagnostiquer), prestations renommées Optimisation · Refonte ·
 > Évolution, veille technique et stratégique dans chaque offre, prix du suivi
 > validés ; ADR-031 pour la Refonte en WordPress sur mesure ou headless,
@@ -17,18 +17,21 @@
 > pour les prestations web en deux points de départ : `/solutions-web` page
 > d'orientation, `/landing-evolutive` et `/refonte-wordpress` pages d'offre,
 > directives `docs/Solutions web analyse, noms d'offres et structure de page.md`,
-> propagation au reste du site encore à faire). Sources uniques :
-> `lib/situations.ts`, `lib/trajectoires.ts`, `lib/prestations-web.ts`.
+> propagation au reste du site encore à faire ; ADR-048, 2026-12-15, pour le
+> retrait de Sentinelle : le suivi et maintenance ne porte plus de veille ;
+> ADR-049, 2026-12-15, pour le retrait de l'analyse de site `/scan` : le CTA
+> froid devient les outils gratuits `/outils`).
+> Sources uniques : `lib/situations.ts`, `lib/trajectoires.ts`,
+> `lib/prestations-web.ts`.
 
 > PRIORITAIRE : pour tout travail sur les études de cas, lire et suivre
 > ./DIRECTIVES-ETUDES-DE-CAS.md — il prime sur le présent fichier.
 
-> PRIORITAIRE : pour tout travail sur **Sentinelle** (produit de veille par
-> abonnement : `src/sentinelle/`, `app/(sentinelle)/`, `app/api/sentinelle/`),
-> lire et suivre `docs/sentinelle/CLAUDE.md` — ses six règles d'architecture
-> priment sur le présent fichier. Plan d'exécution et écarts constatés :
-> `docs/sentinelle/plan-mise-en-oeuvre.md`. Sentinelle n'est PAS la vitrine :
-> aucun code vitrine ne doit importer `@sentinelle/*`.
+> L'analyse de site `/scan` a été retirée le 2026-12-15 (ADR-049) : le CTA
+> froid est désormais `/outils` (« Essayez les outils gratuits »), ne pas la
+> réintroduire. Sentinelle (veille par
+> abonnement) a été retirée du dépôt le 2026-12-15 (ADR-048) : ne pas la
+> réintroduire.
 
 Constitution du dépôt. Lue à chaque session Claude Code. Source de vérité sur le
 contexte et les règles de travail pour ce site.
@@ -70,7 +73,7 @@ les canaux de prospection (cold mail, LinkedIn, pré-audit). Il doit donc
 - **AGEFIPH = 2e message**, jamais le 1er. Raison de préférer, pas d'acheter.
   Apparaît en fin de parcours, près du devis. Ne jamais le mettre en tête.
 - Cible : structures 20–250 salariés au parc WordPress vieillissant.
-- CTA hiérarchisés par **température** (froid : audit gratuit ; chaud : RDV).
+- CTA hiérarchisés par **température** (froid : outils gratuits `/outils` ; chaud : RDV).
 - **Simplicité = une décision par section**, pas moins de contenu. Démonstratif
   (preuve, perfs, prix) au premier plan ; explicatif (méthode, specs, FAQ, détail
   AGEFIPH) en couche cliquable. Test des 5 secondes par section. Ne jamais couper

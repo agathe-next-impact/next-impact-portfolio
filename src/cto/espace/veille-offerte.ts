@@ -1,8 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // La veille offerte (décision du 2026-09-27). Pur, testé.
 //
-// Chaque client a un espace, et la veille — personnalisée (Signaux Faibles)
-// ET technique (Sentinelle) — lui est offerte à l'ouverture. Elle dure :
+// Chaque client a un espace, et la veille personnalisée (Signaux Faibles) lui
+// est offerte à l'ouverture. Elle dure :
 //
 //  - sans limite pour un client RÉCURRENT : direction technique, suivi des
 //    actions, suivi et maintenance, ou une veille déjà souscrite. Elle fait
@@ -24,7 +24,6 @@ export const SERVICES_RECURRENTS = [
   "actions",
   "suivi-technique",
   "veille-personnalisee",
-  "veille-technique",
 ] as const;
 
 export interface VeilleOfferte {

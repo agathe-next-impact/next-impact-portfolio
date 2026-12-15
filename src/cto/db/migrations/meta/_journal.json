@@ -232,6 +232,13 @@
       "when": 1793463437485,
       "tag": "0032_invitations_journal",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797319821959,
+      "tag": "0033_retrait_sentinelle",
+      "breakpoints": true
     }
   ]
 }

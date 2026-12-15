@@ -29,10 +29,9 @@ import { sql } from "drizzle-orm";
 //     communication siège au comité sans en être le commanditaire »). Un compte
 //     partagé rendrait le journal inutilisable et l'offboarding impossible :
 //     le jour où le DAF part, on coupe SON accès, pas celui du dirigeant.
-//  2. **La session vit en base, pas dans la signature d'un cookie.** Sentinelle
-//     a fait le choix inverse, et c'était le bon pour elle : aucune requête. Ici
-//     la page interroge de toute façon la base pour afficher les livrables, donc
-//     la lecture est gratuite. Elle achète quatre choses qu'un cookie signé ne
+//  2. **La session vit en base, pas dans la signature d'un cookie.** La page
+//     interroge de toute façon la base pour afficher les livrables, donc la
+//     lecture est gratuite. Elle achète quatre choses qu'un cookie signé ne
 //     donne pas : révocation immédiate, session glissante, liste des appareils,
 //     journal.
 //  3. **Aucun secret d'authentification n'est stocké en clair.** Les jetons de
@@ -45,9 +44,6 @@ import { sql } from "drizzle-orm";
 //     supprimée, pas même au retrait. C'est ce qui rend le relevé opposable :
 //     « ce qui était écrit en mars » doit rester lisible en septembre, y
 //     compris quand l'atelier a été corrigé depuis.
-//
-// Ce schéma n'importe rien de `src/sentinelle/` et ne doit jamais le faire :
-// les deux produits partagent la base Neon, pas leur code.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─── Enums ────────────────────────────────────────────────────────────────
@@ -215,22 +211,6 @@ export const ctoClients = pgTable(
      */
     lastNotifiedAt: timestamp("last_notified_at"),
     /**
-     * Identifiant du client chez Sentinelle (UUID de `clients`). Saisi dans
-     * Notion (colonne « ID Sentinelle »), jamais par le client.
-     *
-     * C'est la seule jointure entre les deux produits, et elle passe par HTTP :
-     * l'espace lit l'export Sentinelle (`/api/sentinelle/export/<id>`), il
-     * n'importe jamais `src/sentinelle/`. Null : pas de veille technique pour
-     * cet accompagnement, le digest s'en passe.
-     */
-    sentinelleClientId: text("sentinelle_client_id"),
-    /**
-     * Empreinte de la dernière demande de provisionnement acceptée par
-     * Sentinelle (`src/cto/sentinelle/provision.ts`). Une fiche inchangée ne
-     * rappelle pas Sentinelle à chaque balayage.
-     */
-    sentinelleSyncDigest: text("sentinelle_sync_digest"),
-    /**
      * Début du contrat (colonne « Début du contrat » de la fiche) : d'où se
      * calcule la fin de l'engagement initial affichée dans « Votre
      * accompagnement ».
@@ -251,13 +231,6 @@ export const ctoClients = pgTable(
      * retours à la ligne conservés. `null` : rien à dire, pas de cartouche.
      */
     notesClient: text("notes_client"),
-    /**
-     * « Site surveillé » et « Contact veille » de la fiche Notion, recopiés à
-     * chaque balayage : la synchro les envoie à Sentinelle, et l'admin s'en sert
-     * pour relancer le scan d'un client piloté par Notion sans relire Notion.
-     */
-    watchedSite: text("watched_site"),
-    watchContact: text("watch_contact"),
     /**
      * Date à laquelle chaque service a été vu coché pour la première fois
      * (code → ISO). Servait à la semaine de grâce des sections vides,
@@ -741,17 +714,10 @@ export const ctoLetterScopeEnum = pgEnum("cto_letter_scope", [
  *                        personnalisée rédigée à la main).
  *  - `signaux-faibles` : une édition du pipeline « Veilles clients », lue dans
  *                        la base « Éditions de veille ».
- *  - `sentinelle`      : un numéro validé de la veille technique, lu dans
- *                        l'export Sentinelle.
- *
- * Chaque synchro ne retire que les lettres de SA source : la synchro Notion ne
- * voit jamais les numéros Sentinelle et ne doit pas les prendre pour des
- * lettres dépubliées.
  */
 export const ctoLetterSourceEnum = pgEnum("cto_letter_source", [
   "atelier",
   "signaux-faibles",
-  "sentinelle",
 ]);
 
 export const ctoLetters = pgTable(
@@ -759,8 +725,7 @@ export const ctoLetters = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     /**
-     * Clé de rapprochement, stable au renommage : la page Notion d'origine, ou
-     * `sentinelle-<id du numéro>` pour une lettre Sentinelle.
+     * Clé de rapprochement, stable au renommage : la page Notion d'origine.
      */
     notionPageId: text("notion_page_id").notNull(),
     source: ctoLetterSourceEnum("source").notNull().default("atelier"),
@@ -769,7 +734,7 @@ export const ctoLetters = pgTable(
      * « Positionnement »…) pour une édition Signaux Faibles ; null ailleurs.
      */
     label: text("label"),
-    /** « Action de la semaine » d'une édition Signaux Faibles, reprise par le digest. */
+    /** « Action de la semaine » d'une édition Signaux Faibles. */
     action: text("action"),
     scope: ctoLetterScopeEnum("scope").notNull(),
     /** Renseigné sur une sectorielle : doit correspondre à `cto_clients.sector`. */
@@ -895,8 +860,6 @@ export const ctoSites = pgTable(
     url: text("url"),
     /** Projet WP Umbrella ; `null` : site connu mais pas (encore) supervisé. */
     wpUmbrellaProjectId: integer("wp_umbrella_project_id"),
-    /** Colonne « Veille » : ce site est aussi surveillé par Sentinelle (veille technique). */
-    watch: boolean("watch").notNull().default(false),
     /**
      * Formule du suivi propre à ce site (colonne « Formule suivi » : Essentiel
      * ou Actif). `null` : celle de la fiche client. Chaque site peut avoir son
@@ -940,75 +903,6 @@ export const ctoSiteReports = pgTable(
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => [index("cto_site_report_client").on(t.clientId, t.generatedAt)],
-);
-
-// ─── Veille technique (export Sentinelle) ─────────────────────────────────
-
-/**
- * Le dernier export Sentinelle d'un accompagnement : fiche technique, alertes
- * validées, radar des fins de support. Les lettres complètes, elles, vont dans
- * `cto_letters` (source `sentinelle`), à côté des autres.
- *
- * Même régime que `cto_site_snapshots` : une ligne par accompagnement, écrasée
- * par le Cron, jamais lue en direct pendant une requête client. Le JSON est
- * gardé tel que le contrat le décrit (`src/cto/sentinelle/contract.ts`), après
- * validation.
- */
-export const ctoSentinelleSnapshots = pgTable("cto_sentinelle_snapshots", {
-  clientId: uuid("client_id")
-    .primaryKey()
-    .references(() => ctoClients.id, { onDelete: "cascade" }),
-  data: jsonb("data").notNull(),
-  fetchedAt: timestamp("fetched_at").notNull().defaultNow(),
-  /** Dernière erreur de lecture. L'export précédent reste utilisé. */
-  error: text("error"),
-  errorAt: timestamp("error_at"),
-});
-
-// ─── Digest hebdomadaire ──────────────────────────────────────────────────
-
-/**
- * `draft → validated → sent`, comme les alertes Sentinelle : rien ne part
- * sans un geste humain. Un digest ne contient que des lignes déjà relues à
- * leur source ; la validation porte sur l'assemblage, pas sur les faits.
- * `dismissed` : refusé dans l'admin, il n'est plus réassemblé ni affiché — la
- * ligne reste, c'est elle qui empêche le balayage de le recréer.
- */
-export const ctoDigestStatusEnum = pgEnum("cto_digest_status", ["draft", "validated", "sent", "dismissed"]);
-
-/**
- * Le digest d'une semaine pour un accompagnement : 15 lignes de veille
- * technique (Sentinelle), puis 8 lignes par édition Signaux Faibles, deux au
- * plus.
- *
- * Assemblé par du code, sans modèle de langage (`src/cto/digest/`). Un
- * brouillon est réassemblé à chaque balayage tant qu'il n'est pas validé — une
- * édition publiée le mardi rejoint le digest de sa semaine. Validé, il ne
- * bouge plus : ce que le client reçoit est ce qu'il relira dans l'espace.
- */
-export const ctoDigests = pgTable(
-  "cto_digests",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    clientId: uuid("client_id")
-      .notNull()
-      .references(() => ctoClients.id, { onDelete: "cascade" }),
-    /** Semaine ISO couverte, ex. `2026-W39`. */
-    week: text("week").notNull(),
-    status: ctoDigestStatusEnum("status").notNull().default("draft"),
-    /** Le contenu assemblé (`DigestContent`, `src/cto/digest/types.ts`). */
-    content: jsonb("content").notNull(),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at").notNull().defaultNow(),
-    validatedAt: timestamp("validated_at"),
-    sentAt: timestamp("sent_at"),
-  },
-  (t) => [
-    // Un digest par semaine et par accompagnement : c'est l'index, pas le
-    // code, qui garantit qu'un rejeu du Cron n'envoie rien deux fois.
-    uniqueIndex("cto_digest_client_week").on(t.clientId, t.week),
-    index("cto_digest_status").on(t.status, t.week),
-  ],
 );
 
 // ─── Journal des balayages ────────────────────────────────────────────────

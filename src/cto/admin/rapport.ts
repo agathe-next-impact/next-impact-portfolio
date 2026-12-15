@@ -64,14 +64,6 @@ export function summarizeSync(report: SyncReport): ReportSummary {
     lines.push(`Lettres : ${l.created} créée(s), ${l.updated} mise(s) à jour, ${l.withdrawn} retirée(s).`);
   }
 
-  const v = report.veilleTechnique;
-  if (v && v.sent > 0) {
-    lines.push(
-      `Veille technique : ${v.created} client(s) Sentinelle créé(s) ou relié(s), ` +
-        `${v.deactivated} désactivé(s), ${v.failed} échec(s).`,
-    );
-  }
-
   return { lines, warnings: report.warnings, alerts: report.alerts };
 }
 

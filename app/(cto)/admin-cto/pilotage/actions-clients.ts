@@ -5,11 +5,9 @@ import { redirect } from "next/navigation";
 import {
   ajouterPersonneLocale,
   ajouterSiteLocal,
-  alignerSentinelle,
   basculerAccesLocal,
   clientDetail,
   creerClientLocal,
-  lancerScanSentinelle,
   majClientLocal,
   majSiteLocal,
   manquesDeSite,
@@ -55,12 +53,6 @@ async function fin(clientId: string, texteFlash: string, ok = true): Promise<nev
   redirect(pageClient(clientId));
 }
 
-/** Le message de l'admin, suivi de ce que Sentinelle a fait pour s'aligner sur le changement. */
-async function etSentinelle(clientId: string, texteFlash: string): Promise<string> {
-  const suite = await alignerSentinelle(clientId).catch(() => null);
-  return suite ? `${texteFlash} ${suite}` : texteFlash;
-}
-
 /** Les lignes de site d'un formulaire : `site.<n>.<champ>`, jusqu'à la première ligne absente. */
 function lireSites(formData: FormData) {
   const sites = [];
@@ -70,7 +62,6 @@ function lireSites(formData: FormData) {
       name: texte(formData, `site.${n}.name`),
       url: texte(formData, `site.${n}.url`),
       wpUmbrellaProjectId: texte(formData, `site.${n}.projet`),
-      watch: formData.get(`site.${n}.veille`) === "on",
       suiviFormule: texte(formData, `site.${n}.formule`) || null,
       sansSuivi: formData.get(`site.${n}.sansSuivi`) === "on",
     });
@@ -136,7 +127,7 @@ export async function majCoordonnees(formData: FormData): Promise<void> {
   } catch (error) {
     return fin(clientId, message(error), false);
   }
-  return fin(clientId, await etSentinelle(clientId, "Coordonnées enregistrées."));
+  return fin(clientId, "Coordonnées enregistrées.");
 }
 
 /** Active et désactive des services : l'espace du client se recompose au prochain affichage. */
@@ -150,7 +141,7 @@ export async function majServices(formData: FormData): Promise<void> {
   }
   return fin(
     clientId,
-    await etSentinelle(clientId, "Services enregistrés. L'espace du client se met à jour à son prochain affichage."),
+    "Services enregistrés. L'espace du client se met à jour à son prochain affichage.",
   );
 }
 
@@ -178,7 +169,7 @@ export async function basculerPersonne(formData: FormData): Promise<void> {
   } catch (error) {
     return fin(clientId, message(error), false);
   }
-  return fin(clientId, await etSentinelle(clientId, revoque ? "Accès révoqué, sessions fermées." : "Accès rétabli."));
+  return fin(clientId, revoque ? "Accès révoqué, sessions fermées." : "Accès rétabli.");
 }
 
 export async function ajouterSite(formData: FormData): Promise<void> {
@@ -192,7 +183,7 @@ export async function ajouterSite(formData: FormData): Promise<void> {
   } catch (error) {
     return fin(clientId, message(error), false);
   }
-  return fin(clientId, await etSentinelle(clientId, "Site ajouté."));
+  return fin(clientId, "Site ajouté.");
 }
 
 export async function enregistrerSite(formData: FormData): Promise<void> {
@@ -206,7 +197,7 @@ export async function enregistrerSite(formData: FormData): Promise<void> {
   } catch (error) {
     return fin(clientId, message(error), false);
   }
-  return fin(clientId, await etSentinelle(clientId, "Site enregistré."));
+  return fin(clientId, "Site enregistré.");
 }
 
 export async function retirerSite(formData: FormData): Promise<void> {
@@ -217,14 +208,5 @@ export async function retirerSite(formData: FormData): Promise<void> {
   } catch (error) {
     return fin(clientId, message(error), false);
   }
-  return fin(clientId, await etSentinelle(clientId, "Site retiré de l'espace du client."));
-}
-
-/** Provisionne Sentinelle pour ce client et relance l'analyse de tous ses sites, ou du seul site désigné (`siteUrl`). */
-export async function lancerScan(formData: FormData): Promise<void> {
-  await requireSession();
-  const clientId = texte(formData, "clientId");
-  const siteUrl = texte(formData, "siteUrl").trim() || null;
-  const resultat = await lancerScanSentinelle(clientId, siteUrl);
-  return fin(clientId, resultat.message, resultat.ok);
+  return fin(clientId, "Site retiré de l'espace du client.");
 }

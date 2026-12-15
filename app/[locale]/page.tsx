@@ -21,7 +21,8 @@ import {
   REALISATIONS_HOME,
   REFONTE_FAQ,
   REFONTE_WP,
-  SCAN_HREF,
+  OUTILS_HREF,
+  OUTILS_LABEL,
 } from "@/lib/prestations-web";
 import type { Locale } from "@/i18n/routing";
 
@@ -180,12 +181,12 @@ export default async function Home({
         <HomeFaq />
         <Separator />
 
-        {/* Appel final : l'échange gratuit pour qui hésite, l'analyse du site
-            pour qui en a déjà un (deux températures). */}
+        {/* Appel final : l'échange gratuit pour qui hésite, les outils gratuits
+            pour qui veut d'abord se situer (deux températures). */}
         <AppelFinal
           titre="Vous hésitez entre les deux ?"
           primary={{ label: "Échange gratuit de 15 minutes", href: RDV_HREF, external: true }}
-          secondary={{ label: "Analyser mon site", href: SCAN_HREF, plain: true }}
+          secondary={{ label: OUTILS_LABEL, href: OUTILS_HREF, plain: true }}
         />
       </main>
     </>

@@ -67,7 +67,7 @@ Catalogue de référence (site en dev), le seul que le site mentionne :
 | Évoluer | Optimisation · WordPress optimisé : le site existant remis à niveau (vitesse, extensions, sécurité, hébergement), sans reconstruction | à partir de 1 500 € HT |
 | Évoluer | Refonte · WordPress sur mesure ou headless, à égalité selon la situation (recommandée) | à partir de 2 250 € HT (sur mesure), 4 000 € HT (headless) |
 | Évoluer | Évolution · web app : plateforme web et/ou mobile, administration sur mesure, sans WordPress | à partir de 6 500 € HT |
-| Gérer | Suivi et maintenance : surveillance, sauvegardes, mises à jour vérifiées, rapport mensuel, veille en continu avec Sentinelle incluse. Deux paliers, Essentiel et Actif, et une grille par type de site (ci-dessous) | à partir de 89 € HT par mois |
+| Gérer | Suivi et maintenance : surveillance, sauvegardes, mises à jour vérifiées, rapport mensuel. Deux paliers, Essentiel et Actif, et une grille par type de site (ci-dessous) | à partir de 89 € HT par mois |
 | Gérer | Expert technique externalisé : direction technique à temps partagé, deux paliers (Référent, Direction technique) | à partir de 900 € HT par mois |
 
 Grille du suivi et maintenance, validée par Agathe le 27 septembre 2026 (v1.6), par mois et hors taxes :
@@ -82,9 +82,9 @@ Les deux paliers existent pour chaque type de site : la grille remplace l'ancien
 
 On compte les offres, pas les paliers (v1.5). Les paliers Essentiel et Actif sont deux paliers d'une même ligne, comme Référent et Direction technique. La mise sous suivi (état des lieux de démarrage, 290 € HT une fois, offerte pour un site livré par Next Impact) est une condition du suivi et maintenance, pas une offre.
 
-Hors catalogue, mais légitimes : Sentinelle (19 € par mois, sans engagement, source `lib/sentinelle-offer.ts`), vendue depuis le rapport de l'analyse du site et présentée sur `/sentinelle` ; la lettre de veille gratuite (Substack, inscription depuis `/contact` ; `/veille` fermée, ADR-043) ; l'analyse du site (`/scan`).
+Hors catalogue, mais légitimes : la lettre de veille gratuite (Substack, inscription depuis `/contact` ; `/veille` fermée, ADR-043) ; les outils gratuits (`/outils`). L'analyse du site (`/scan`) est retirée le 15 décembre 2026 (ADR-049).
 
-Toute page, tout formulaire, toute métadonnée qui cite une offre cite l'une de ces sept lignes, avec ce libellé et ce prix. Source unique de chaque prix : `lib/visio-conseil.ts`, `lib/trajectoires.ts` (nom et montant des trois prestations ; `components/services/PricingCards.tsx` en garde le détail rédactionnel), `lib/cto-externalise.ts`, `lib/sentinelle-offer.ts`, `lib/maintenance-offer.ts`. Source unique des besoins, des situations, des packs et de leurs budgets : `lib/situations.ts`.
+Toute page, tout formulaire, toute métadonnée qui cite une offre cite l'une de ces sept lignes, avec ce libellé et ce prix. Source unique de chaque prix : `lib/visio-conseil.ts`, `lib/trajectoires.ts` (nom et montant des trois prestations ; `components/services/PricingCards.tsx` en garde le détail rédactionnel), `lib/cto-externalise.ts`, `lib/maintenance-offer.ts`. Source unique des besoins, des situations, des packs et de leurs budgets : `lib/situations.ts`.
 
 Les cinq premières lignes se vendent au forfait, une fois. Les deux autres sont des abonnements : ils ne remplacent aucune des cinq, ils répondent à la question « qui tient le site une fois en ligne ? ». Ils ne sont jamais nommés ni chiffrés en accroche de la home ni dans un héros : ce sont des offres de fin de parcours, pour un lecteur qui a déjà compris ce qu'il achète. Les idées qu'ils portent, la veille constante et la direction externalisée, titrent en revanche le héros de la home (v1.7, §6).
 
@@ -128,9 +128,9 @@ Règles d'un pack :
 | Analyse technique et stratégique (première analyse) | Audit + roadmap, et chacune des trois prestations | L'état du terrain autour de son site, daté et sourcé, avant de décider et de construire |
 | Veille écosystème et technos (en continu) | Suivi et maintenance, Expert technique externalisé | Le suivi des composants installés, une alerte quand l'un devient un risque, ce que ça change pour la suite |
 
-Sentinelle est l'outil de la veille en continu du suivi et maintenance : elle s'y dit en pastille, elle ne redevient pas une offre. La veille se définit en un seul endroit, `VEILLE` dans `lib/situations.ts`.
+Depuis le retrait de Sentinelle (15 décembre 2026, ADR-048), la veille en continu n'est portée que par l'expert technique externalisé (veille dédiée) ; le suivi et maintenance n'en promet plus. La veille se définit en un seul endroit, `VEILLE` dans `lib/situations.ts`.
 
-Chaque offre se présente sur une carte au même gabarit : pour vous si (la situation), vous obtenez (le résultat), un prix « à partir de », une action. Les paliers ne s'affichent que sur la page de l'offre et sur `/tarifs`. Ce qui est inclus (Sentinelle dans la maintenance, trois mois de suivi dans chaque forfait, l'espace en ligne) se dit en pastille, jamais comme une offre. La création d'un site n'est pas une ligne à part : mêmes forfaits, point de départ différent.
+Chaque offre se présente sur une carte au même gabarit : pour vous si (la situation), vous obtenez (le résultat), un prix « à partir de », une action. Les paliers ne s'affichent que sur la page de l'offre et sur `/tarifs`. Ce qui est inclus (trois mois de suivi dans chaque forfait, l'espace en ligne) se dit en pastille, jamais comme une offre. La création d'un site n'est pas une ligne à part : mêmes forfaits, point de départ différent.
 
 **Un seul nom par prestation (v1.6).** Optimisation, Refonte, Évolution, à la place de Consolider, Découpler, Refonder (v1.5). Le nom technique (WordPress optimisé, WordPress headless, web app) vient en sous-titre, jamais à la place du nom. Sur une carte de prestation, ce sous-titre s'écrit en caractères lisibles, pas en petites capitales, et il est suivi d'une phrase qui dit en clair ce que c'est (ADR-015). Le nom technique et la phrase se lisent dans `lib/trajectoires.ts` (`technique`, `enClair`). Le mot « refonte » reste un mot courant du site (« refonte de site WordPress ») ; avec une majuscule, il désigne la prestation Refonte, en WordPress sur mesure ou en headless (v1.8). Les libellés « Vitrine simple », « Site complexe », « Plateforme et app » et le bouton « Choisir cette stack » sont retirés : ils classaient par type de site et détournaient la cible de la trajectoire recommandée.
 
@@ -186,7 +186,7 @@ Ordre de conviction, respecté en version courte par chaque page d'offre et chaq
 4. Offre : le pack de la situation, avec son budget ; trois prestations, prix affichés, Refonte (headless) recommandée ; la veille technique et stratégique qui distingue l'offre.
 5. Réassurance : forfait, délai, interlocutrice unique, parcours.
 6. Accélérateur : AGEFIPH, après la valeur.
-7. CTA froid (diagnostic 2 min) puis CTA chaud (rendez-vous).
+7. CTA froid (outils gratuits) puis CTA chaud (rendez-vous).
 
 Le recadrage signature du site : « La vraie question n'est pas WordPress ou pas WordPress, c'est ce que vous gardez et ce que vous changez. » Il remplace « The real choice is no longer only WordPress vs Headless. It is WordPress, no-code, AI coding… ».
 
@@ -200,7 +200,7 @@ Les trois prestations, la techno en sous-titre :
 
 En amont : l'Échange de 15 minutes (gratuit) et l'Audit + roadmap (650 € HT). L'échange et le diagnostic 2 minutes sont les portes d'entrée gratuites ; l'audit est la porte d'entrée payante (v1.7, ADR-023).
 
-En aval, le moment « Gérer », du plus léger au plus engageant : Suivi et maintenance (à partir de 89 € HT par mois, entretenir ; Sentinelle incluse), Expert technique externalisé (deux paliers, à partir de 900 € HT par mois, engagement de 6 mois puis reconduction au mois, préavis de 2 mois ; piloter). Ces abonnements ne se proposent qu'après la valeur, au même rang que l'AGEFIPH dans l'ordre de conviction : jamais comme premier message, jamais en CTA froid. Chaque forfait de refonte inclut trois mois de suivi Essentiel (`SUIVI_INCLUS_MOIS`) : la reconduction se propose avec le bilan du troisième mois, jamais automatiquement.
+En aval, le moment « Gérer », du plus léger au plus engageant : Suivi et maintenance (à partir de 89 € HT par mois, entretenir), Expert technique externalisé (deux paliers, à partir de 900 € HT par mois, engagement de 6 mois puis reconduction au mois, préavis de 2 mois ; piloter). Ces abonnements ne se proposent qu'après la valeur, au même rang que l'AGEFIPH dans l'ordre de conviction : jamais comme premier message, jamais en CTA froid. Chaque forfait de refonte inclut trois mois de suivi Essentiel (`SUIVI_INCLUS_MOIS`) : la reconduction se propose avec le bilan du troisième mois, jamais automatiquement.
 
 Le cartouche « L'essentiel » (v1.7, ADR-024) : sur chaque page d'offre qui en a un, le résumé citable se place juste avant la FAQ, qu'il ouvre comme une synthèse. Visible, non replié, sans animation d'apparition ; ses lignes se lisent dans la même source que llms.txt. Il ne remonte pas sous le héros : le haut de page est à la preuve.
 
@@ -240,7 +240,7 @@ Variantes proposées et non retenues, gardées pour mémoire :
 - Projet livré, *site veillé*.
 - Votre direction web, *externalisée*.
 
-Boutons : « Analysez votre site » (froid), « Échange gratuit » (chaud).
+Boutons : « Essayez les outils gratuits » (froid), « Échange gratuit » (chaud).
 
 Les anciennes variantes centrées sur la douleur (« Votre site WordPress vieillit mal… », « De 45 à 98 sur PageSpeed… ») quittent le héros de la home ; elles restent utilisables en h1 des pages d'offre et de pack, et dans la prospection.
 
@@ -283,7 +283,7 @@ Métadonnées cibles : `title` « Expert technique externalisé : votre directio
 
 ### Services `/solutions-web`
 
-Rôle : page d'atterrissage du moment « Évoluer », la page des trois prestations, développée. Titre (h1) : « Réalisation de *projet web* » (en anglais « *Web project* delivery »), choix d'Agathe du 27 septembre 2026 (ADR-022) ; l'ancien titre cible, « Trois prestations pour un site WordPress qui vieillit », reste l'argument de la page. Chaque prestation porte son seul nom (Optimisation, Refonte, Évolution), la technique en sous-titre, et commence par une première analyse de veille technique et stratégique. Le bouton froid de la page et de chaque prestation est l'analyse du site (`/scan`) ; le test d'éligibilité reste un outil, plus un bouton d'appel à l'action. Une section par prestation, même gabarit : pour qui · ce qu'on garde · ce qu'on change · ce qui est livré · prix et délai · une preuve. Le simulateur de prix reste, sous les prestations. La comparaison détaillée présente les trois options côte à côte, avec Refonte en colonne centrale et le badge « recommandée ».
+Rôle : page d'atterrissage du moment « Évoluer », la page des trois prestations, développée. Titre (h1) : « Réalisation de *projet web* » (en anglais « *Web project* delivery »), choix d'Agathe du 27 septembre 2026 (ADR-022) ; l'ancien titre cible, « Trois prestations pour un site WordPress qui vieillit », reste l'argument de la page. Chaque prestation porte son seul nom (Optimisation, Refonte, Évolution), la technique en sous-titre, et commence par une première analyse de veille technique et stratégique. Le bouton froid de la page et de chaque prestation mène aux outils gratuits (`/outils`, depuis le retrait de `/scan`, ADR-049) ; le test d'éligibilité reste un outil, plus un bouton d'appel à l'action. Une section par prestation, même gabarit : pour qui · ce qu'on garde · ce qu'on change · ce qui est livré · prix et délai · une preuve. Le simulateur de prix reste, sous les prestations. La comparaison détaillée présente les trois options côte à côte, avec Refonte en colonne centrale et le badge « recommandée ».
 
 ### WordPress headless `/wordpress-headless`
 
@@ -301,9 +301,9 @@ Rôle : la présence humaine et la double culture. Ordre : la phrase « j'ai ét
 
 Rôle : le second message, orienté DAF / DRH. Titre cible : « 30 % du coût de main-d'œuvre déductibles de votre contribution AGEFIPH ». Contenu : qui est concerné (20 salariés et plus, assujettis OETH), le mécanisme en trois lignes, la base légale (art. D.5212-7 et L.5212-10-1 du Code du travail), un exemple chiffré sur un projet à 4 000 €, la phrase « un argument pour votre DAF, une fois le projet validé ». Aucun lien vers cette page depuis le héros de la home.
 
-### Diagnostic : l'analyse du site `/scan`
+### CTA froid : les outils gratuits `/outils`
 
-Rôle : le CTA froid unique (v1.4). `/audit-site-web` et `/audit-site-ia` redirigent vers `/scan` (redirection temporaire). Libellé fixe : « Analysez votre site » (28 septembre 2026, « en 2 minutes » retiré du bouton) (version courte : « Analyser mon site »). L'ancien libellé « Voyez ce qui ralentit votre site » est abandonné : l'analyse liste les composants du site et ceux qui sont à risque, elle ne mesure pas la vitesse. Promesse : une adresse, un rapport, aucun accès demandé. Le rapport est aussi le point de vente de Sentinelle (v1.5). À venir (code Sentinelle, hors vitrine) : le rapport oriente vers un seul moment selon le verdict (bon état vers Gérer, fragile vers la visio, à refaire vers les trajectoires).
+Rôle : le CTA froid unique depuis le 15 décembre 2026 (ADR-049), qui remplace l'analyse du site `/scan`, retirée du site. `/scan`, ses rapports, `/audit-site-web` et `/audit-site-ia` redirigent en 301 vers `/outils`. Libellé fixe : « Essayez les outils gratuits » (EN « Try the free tools »). Promesse : gratuits, sans inscription ; ne rien promettre que les outils ne font pas (pas de rapport par e-mail, pas de comparaison avec les concurrents). Ne pas réintroduire l'analyse de site.
 
 ### Suivi et maintenance `/maintenance-wordpress` (v1.6)
 
@@ -315,17 +315,17 @@ Rôle : les pages d'atterrissage de la prospection. Un message par situation, un
 
 Pages des trois prestations, Optimisation, Refonte, Évolution (27 septembre 2026, demande d'Agathe) : elles n'affichent pas le budget de la première année mais le **prix du forfait** (« à partir de … HT »), dans le héros comme dans le titre de section. Après le héros, **une seule section**, « La solution » : le nom de la prestation en surtitre, la solution technique en titre (ex. « WordPress headless »), le prix du forfait à part, hors du titre ; puis un accordéon : 01 la solution technique (ce que je fais, la stack traduite, ce qui est inclus, dont la veille), ouvert par défaut ; 02 les situations types pour ce besoin ; 03 le processus, nommé avant, pendant, après ; 04 la preuve. Puis les deux CTA. Pas de budget détaillé ni de FAQ sur ces pages : le budget de la première année reste sur `/tarifs`. Textes dans `page.solution` (`lib/situations.ts`).
 
-### Sentinelle `/sentinelle` (v1.5)
+### Sentinelle (retirée)
 
-Hors catalogue depuis la v1.5, toujours dans l'index. Elle se vend depuis le rapport de l'analyse du site (`/scan`) et reste incluse dans le suivi et maintenance, où elle se dit en pastille. Sa page reste sa fiche produit : elle prévient, elle n'intervient pas, et renvoie vers le suivi et maintenance pour qui veut qu'on intervienne. Elle n'apparaît ni dans le menu ni en carte d'offre ; le footer garde son lien et `/tarifs` donne son prix en note. `/veille` est fermée depuis l'ADR-043.
+Retirée du site le 15 décembre 2026 (ADR-048) : `/sentinelle` redirige en 301 vers `/maintenance-wordpress`. Ne pas la réintroduire, ni en offre, ni en pastille, ni en note de prix.
 
 ### Espace client `/espace-client` (v1.4)
 
-Rôle double : preuve pour le prospect (ce qu'il verra chaque mois), accès pour le client (lien « Espace client » du header et du footer, aiguillage vers `/espace-direction` et vers l'espace abonné Sentinelle). Nom dans le texte : « espace en ligne ». Aucune capture de vrai client : un schéma présenté comme tel. Arguments : rangé par question (Missions, Votre site, Agir, Veille), ce que chaque offre y ouvre, connexion sans mot de passe, tout se télécharge.
+Rôle double : preuve pour le prospect (ce qu'il verra chaque mois), accès pour le client (lien « Espace client » du header et du footer, aiguillage vers `/espace-direction`). Nom dans le texte : « espace en ligne ». Aucune capture de vrai client : un schéma présenté comme tel. Arguments : rangé par question (Missions, Votre site, Agir, Veille), ce que chaque offre y ouvre, connexion sans mot de passe, tout se télécharge.
 
 ### Tarifs `/tarifs` (v1.6)
 
-La seule page qui montre à la fois les packs et le catalogue : d'abord les sept packs, par besoin, avec leur budget ; ensuite les sept lignes et leurs paliers, par moment, dont chaque budget est la somme. Depuis l'ADR-022, le moment Diagnostiquer n'y a plus de section : l'échange gratuit et l'audit + roadmap se lisent avec leur prix dans la section des parcours. La grille du suivi et maintenance s'y lit par type de site. La condition de démarrage du suivi se lit dans le détail de la ligne. Sentinelle y figure en note sous « Gérer », avec son prix, pas en ligne. Elle sert le prospect qui vérifie ; elle est reliée depuis la home et le footer.
+La seule page qui montre à la fois les packs et le catalogue : d'abord les sept packs, par besoin, avec leur budget ; ensuite les sept lignes et leurs paliers, par moment, dont chaque budget est la somme. Depuis l'ADR-022, le moment Diagnostiquer n'y a plus de section : l'échange gratuit et l'audit + roadmap se lisent avec leur prix dans la section des parcours. La grille du suivi et maintenance s'y lit par type de site. La condition de démarrage du suivi se lit dans le détail de la ligne. Elle sert le prospect qui vérifie ; elle est reliée depuis la home et le footer.
 
 ### Contact `/contact`
 
@@ -343,11 +343,11 @@ Hors cible prospect froid. Même voix, argument unique : forfait, délai, une in
 
 ## 7. CTA et navigation
 
-- Navigation principale (v1.6) : Diagnostiquer · Évoluer · Gérer · Études de cas · À propos, puis un lien « Espace client » et le bouton « Contact », qui mène à `/contact` (amendé le 28 septembre 2026, demande d'Agathe) : la page présente chaque mode de contact dans un onglet (message, visio, téléphone, e-mail, newsletter) et le rail de contact n'y apparaît pas. Chaque moment ouvre un mega menu de trois cases au plus (`lib/mega-menu.ts`). Le panneau porte le besoin en titre ; ses cases sont des situations, chacune mène à la page de son pack, avec le nom de l'offre en description et le budget en badge. « Diagnostiquer » ajoute la veille gratuite. L'analyse du site (`/scan`) reste dans le tiroir mobile, les héros et les fins de page.
-- Chaque page d'offre se termine par deux CTA : froid (analyse du site) en principal, chaud (rendez-vous) en secondaire. Jamais un seul CTA d'une seule température.
-- Libellés fixes : « Analysez votre site » (froid), « Échange gratuit » (EN « Free call », chaud), « Voir l'étude de cas » (preuve). Depuis le 28 septembre 2026 (demande d'Agathe), tout CTA vers le Calendly de l'échange gratuit porte « Échange gratuit » ; « Discutons de votre projet » n'est plus employé. De même, tout lien vers `/contact` (boutons, liens de texte, contenus MDX) se nomme « Contact ».
+- Navigation principale (v1.6) : Diagnostiquer · Évoluer · Gérer · Études de cas · À propos, puis un lien « Espace client » et le bouton « Contact », qui mène à `/contact` (amendé le 28 septembre 2026, demande d'Agathe) : la page présente chaque mode de contact dans un onglet (message, visio, téléphone, e-mail, newsletter) et le rail de contact n'y apparaît pas. Chaque moment ouvre un mega menu de trois cases au plus (`lib/mega-menu.ts`). Le panneau porte le besoin en titre ; ses cases sont des situations, chacune mène à la page de son pack, avec le nom de l'offre en description et le budget en badge. « Diagnostiquer » ajoute la veille gratuite. Les outils gratuits (`/outils`, CTA froid) restent dans le tiroir mobile, les héros et les fins de page.
+- Chaque page d'offre se termine par deux CTA : froid (outils gratuits) en principal, chaud (rendez-vous) en secondaire. Jamais un seul CTA d'une seule température.
+- Libellés fixes : « Essayez les outils gratuits » (froid, depuis le 15 décembre 2026, ADR-049), « Échange gratuit » (EN « Free call », chaud), « Voir l'étude de cas » (preuve). Depuis le 28 septembre 2026 (demande d'Agathe), tout CTA vers le Calendly de l'échange gratuit porte « Échange gratuit » ; « Discutons de votre projet » n'est plus employé. De même, tout lien vers `/contact` (boutons, liens de texte, contenus MDX) se nomme « Contact ».
 - Le bouton chaud « Échange gratuit » réserve l'échange de 15 minutes (v1.7, ADR-023) : lien externe `CTA_CHAUD` (`lib/visio-conseil.ts`), ouvert dans un nouvel onglet. `/contact` est le bouton de la navigation et reste accessible depuis le footer.
-- **Héros (27 septembre 2026, ADR-028)** : dans tous les héros, le premier bouton (plein) est l'échange gratuit, libellé « Échange gratuit » (EN « Free call ») depuis le 28 septembre 2026, en `text-sm` semi-gras, vers Calendly (`CTA_ECHANGE`, `lib/visio-conseil.ts`), ouvert dans un nouvel onglet. L'analyse du site (`/scan`) passe en bouton secondaire (filet), à côté des autres boutons du héros. Les deux températures restent présentes. Les fins de page gardent la règle ci-dessus.
+- **Héros (27 septembre 2026, ADR-028)** : dans tous les héros, le premier bouton (plein) est l'échange gratuit, libellé « Échange gratuit » (EN « Free call ») depuis le 28 septembre 2026, en `text-sm` semi-gras, vers Calendly (`CTA_ECHANGE`, `lib/visio-conseil.ts`), ouvert dans un nouvel onglet. Le CTA froid (les outils gratuits, `/outils`, depuis l'ADR-049) passe en bouton secondaire (filet), à côté des autres boutons du héros. Les deux températures restent présentes. Les fins de page gardent la règle ci-dessus.
 
 ## 8. Éléments de langage prêts à l'emploi
 
@@ -392,7 +392,7 @@ Quick wins (contenu, ordre, typographie) : points 1, 2, 3, 8, 9. Chantiers (prod
 - Ne pas afficher les sept lignes ailleurs que sur `/tarifs` : ailleurs, trois choix au plus par besoin, un seul mis en avant.
 - Ne pas donner deux noms à une prestation ni à un moment : Optimisation, Refonte, Évolution ; Diagnostiquer, Évoluer, Gérer. Ne pas réintroduire Consolider, Découpler, Refonder comme noms de prestation.
 - Ne pas compter un palier ou une condition de démarrage comme une offre.
-- Ne pas remettre Sentinelle en carte d'offre ni dans le menu : elle se dit en pastille et se vend depuis l'analyse du site.
+- Ne pas réintroduire Sentinelle (retirée, ADR-048) ni promettre une veille en continu dans le suivi et maintenance.
 - Ne pas présenter l'Expert technique externalisé comme une offre de `/conseil` : un renvoi suffit.
 - Ne pas recopier un prix : chaque prix se lit dans sa source unique (§1).
 - Ne pas présenter la maintenance comme une intervention ponctuelle ni rouvrir l'offre Dépannage WordPress.

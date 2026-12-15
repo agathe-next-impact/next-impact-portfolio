@@ -86,9 +86,9 @@ const RUBRIQUES: Record<RubriqueSlug, Rubrique> = {
       en: "Where does your site actually stand?",
     },
     cta: {
-      label: { fr: "Auditer mon site", en: "Audit my site" },
-      href: "/scan",
-      note: { fr: "Gratuit · sur rendez-vous", en: "Free · by appointment" },
+      label: { fr: "Essayez les outils gratuits", en: "Try the free tools" },
+      href: "/outils",
+      note: { fr: "Gratuit · sans inscription", en: "Free · no sign-up" },
     },
   },
   "avant-signer": {
@@ -133,9 +133,9 @@ const RUBRIQUES: Record<RubriqueSlug, Rubrique> = {
       en: "What your current presence actually produces",
     },
     cta: {
-      label: { fr: "Lancer le Diagnostic Web & IA", en: "Run the Web & AI diagnostic" },
-      href: "/scan",
-      note: { fr: "Gratuit · sur rendez-vous", en: "Free · by appointment" },
+      label: { fr: "Essayez les outils gratuits", en: "Try the free tools" },
+      href: "/outils",
+      note: { fr: "Gratuit · sans inscription", en: "Free · no sign-up" },
     },
   },
   "etre-trouve": {

@@ -1,9 +1,8 @@
-import { and, asc, eq, isNull, max, ne } from "drizzle-orm";
+import { and, asc, eq, isNull, max } from "drizzle-orm";
 import { db } from "../db/client";
 import { ctoClients, ctoPersons, ctoSites } from "../db/schema";
 import { revokeAllSessions } from "../access";
 import { servicesOuverts } from "../notion/map";
-import { provisionOne, type WatchWish } from "../sentinelle";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Les clients créés et administrés depuis l'admin.
@@ -23,7 +22,6 @@ export const SERVICES: readonly { code: string; label: string; hint: string }[] 
   { code: "direction-technique", label: "Direction technique", hint: "Décisions, documents, cartographie" },
   { code: "suivi-technique", label: "Suivi technique", hint: "État du site (WP Umbrella)" },
   { code: "actions", label: "Actions en cours", hint: "Roadmap et chantiers" },
-  { code: "veille-technique", label: "Veille technique", hint: "Sentinelle : failles et fins de support" },
   { code: "veille-personnalisee", label: "Veille personnalisée", hint: "Lettres Signaux faibles" },
   { code: "prestations", label: "Prestations en cours", hint: "Missions, tarifs et règlements" },
   { code: "audit", label: "Audit", hint: "Synthèses d'audit remises" },
@@ -74,7 +72,6 @@ export interface SiteSaisi {
   name: string;
   url: string;
   wpUmbrellaProjectId: number | null;
-  watch: boolean;
   suiviFormule: "Essentiel" | "Actif" | null;
   sansSuivi: boolean;
 }
@@ -94,7 +91,6 @@ export function validerSite(brut: {
   name?: string | null;
   url?: string | null;
   wpUmbrellaProjectId?: string | number | null;
-  watch?: boolean;
   suiviFormule?: string | null;
   sansSuivi?: boolean;
 }): Validation<SiteSaisi> {
@@ -119,7 +115,6 @@ export function validerSite(brut: {
       name: brut.name?.trim() || url.replace(/^https?:\/\//, ""),
       url,
       wpUmbrellaProjectId: projet,
-      watch: brut.watch === true,
       suiviFormule: formule,
       sansSuivi: brut.sansSuivi === true,
     },
@@ -180,11 +175,8 @@ export function validerNouveauClient(brut: {
 }
 
 /** Pur : un client qui suit un service qui exige un site, mais sans site pour l'honorer. */
-export function manquesDeSite(services: readonly string[], sites: readonly { url: string | null; watch: boolean; wpUmbrellaProjectId: number | null }[]): string[] {
+export function manquesDeSite(services: readonly string[], sites: readonly { url: string | null; wpUmbrellaProjectId: number | null }[]): string[] {
   const manques: string[] = [];
-  if (services.includes("veille-technique") && !sites.some((site) => site.watch && site.url)) {
-    manques.push("Veille technique : cocher « Veille » sur au moins un site pour que Sentinelle démarre.");
-  }
   if (services.includes("suivi-technique") && !sites.some((site) => site.wpUmbrellaProjectId !== null)) {
     manques.push("Suivi technique : renseigner l'ID projet WP Umbrella d'au moins un site.");
   }
@@ -234,7 +226,6 @@ export async function creerClientLocal(client: NouveauClient): Promise<string> {
       name: site.name,
       url: site.url,
       wpUmbrellaProjectId: site.wpUmbrellaProjectId,
-      watch: site.watch,
       suiviFormule: site.suiviFormule,
       sansSuivi: site.sansSuivi,
       position,
@@ -312,7 +303,6 @@ export async function ajouterSiteLocal(clientId: string, site: SiteSaisi): Promi
     name: site.name,
     url: site.url,
     wpUmbrellaProjectId: site.wpUmbrellaProjectId,
-    watch: site.watch,
     suiviFormule: site.suiviFormule,
     sansSuivi: site.sansSuivi,
     position: (dernier?.n ?? -1) + 1,
@@ -338,7 +328,6 @@ export async function majSiteLocal(siteId: string, site: SiteSaisi): Promise<str
       name: site.name,
       url: site.url,
       wpUmbrellaProjectId: site.wpUmbrellaProjectId,
-      watch: site.watch,
       suiviFormule: site.suiviFormule,
       sansSuivi: site.sansSuivi,
     })
@@ -367,7 +356,6 @@ export interface ReglageClient {
   status: string;
   services: string[] | null;
   local: boolean;
-  sentinelleClientId: string | null;
   sites: SiteAdmin[];
 }
 
@@ -388,104 +376,14 @@ export async function reglageClient(clientId: string): Promise<ReglageClient | n
     status: client.status,
     services: client.services,
     local: client.notionPageId === null,
-    sentinelleClientId: client.sentinelleClientId,
     sites: sites.map((site) => ({
       id: site.id,
       name: site.name,
       url: site.url ?? "",
       wpUmbrellaProjectId: site.wpUmbrellaProjectId,
-      watch: site.watch,
       suiviFormule: site.suiviFormule === "Essentiel" || site.suiviFormule === "Actif" ? site.suiviFormule : null,
       sansSuivi: site.sansSuivi,
       origine: site.notionPageId === null ? "admin" : "notion",
     })),
   };
-}
-
-// ─── Sentinelle ────────────────────────────────────────────────────────────
-
-/**
- * Provisionne le client chez Sentinelle et relance l'analyse de ses sites.
- *
- * Site principal : le premier site dont la case « Veille » est cochée ; les
- * suivants sont des sites supplémentaires. Contact : la première personne dont
- * l'accès n'est pas révoqué. Réservé aux clients locaux : pour un client Notion,
- * la fiche (Site surveillé, Contact veille) fait foi et la synchro provisionne.
- */
-/** Ce que le client demande à Sentinelle, d'après sa fiche : le « voeu » de provisionnement. */
-async function voeuSentinelle(reglage: ReglageClient): Promise<WatchWish> {
-  const voulu = (reglage.services ?? []).includes("veille-technique") && reglage.status !== "clos";
-
-  if (!reglage.local) {
-    // Client Notion : le site et le contact viennent de sa fiche, recopiés au balayage.
-    const [fiche] = await db()
-      .select({ site: ctoClients.watchedSite, contact: ctoClients.watchContact })
-      .from(ctoClients)
-      .where(eq(ctoClients.id, reglage.id))
-      .limit(1);
-    // Sans « Site surveillé » sur la fiche : le premier site coché « Veille » de la base Sites.
-    const premierSurveille = reglage.sites.find((site) => site.watch && !site.sansSuivi)?.url ?? null;
-    return {
-      clientId: reglage.id,
-      company: reglage.company,
-      wanted: voulu,
-      site: fiche?.site ?? premierSurveille,
-      contact: fiche?.contact ?? null,
-    };
-  }
-
-  const surveilles = reglage.sites.filter((site) => site.watch && !site.sansSuivi);
-  const [personne] = await db()
-    .select({ email: ctoPersons.email })
-    .from(ctoPersons)
-    .where(and(eq(ctoPersons.clientId, reglage.id), isNull(ctoPersons.revokedAt), ne(ctoPersons.email, "")))
-    .orderBy(asc(ctoPersons.createdAt))
-    .limit(1);
-  return {
-    clientId: reglage.id,
-    company: reglage.company,
-    wanted: voulu,
-    site: surveilles[0]?.url ?? null,
-    contact: personne?.email ?? null,
-  };
-}
-
-export async function lancerScanSentinelle(
-  clientId: string,
-  siteUrl: string | null = null,
-): Promise<{ ok: boolean; message: string }> {
-  const reglage = await reglageClient(clientId);
-  if (!reglage) return { ok: false, message: "Client introuvable." };
-  if (!(reglage.services ?? []).includes("veille-technique")) {
-    return { ok: false, message: "Le service « Veille technique » n'est pas activé pour ce client." };
-  }
-  if (reglage.status === "clos") return { ok: false, message: "Accompagnement clos : Sentinelle ne le suit plus." };
-
-  // Un seul site : il doit faire partie de ceux que Sentinelle surveille pour ce client.
-  if (siteUrl) {
-    const voeu = await voeuSentinelle(reglage);
-    const surveilles = [voeu.site, ...reglage.sites.filter((site) => site.watch && !site.sansSuivi).map((site) => site.url)];
-    const cle = (valeur: string | null) => (valeur ?? "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
-    if (!surveilles.some((url) => cle(url) === cle(siteUrl))) {
-      return { ok: false, message: "Ce site n'est pas surveillé par Sentinelle : cocher « Veille technique » sur sa ligne." };
-    }
-    return provisionOne(voeu, { rescan: [siteUrl] });
-  }
-  return provisionOne(await voeuSentinelle(reglage), { rescan: true });
-}
-
-/**
- * Aligne Sentinelle sur le client après un changement de services, de statut ou
- * de sites : désactive sa veille si le service est retiré ou l'accompagnement
- * clos, la crée ou la met à jour sinon. Sans effet pour un client que Sentinelle
- * ne connaît pas et qui ne la demande pas. Ne lève pas : le résultat est une
- * phrase à ajouter au message de l'admin, ou `null` s'il n'y a rien à dire.
- */
-export async function alignerSentinelle(clientId: string): Promise<string | null> {
-  const reglage = await reglageClient(clientId);
-  if (!reglage || !reglage.local) return null;
-  if (!reglage.sentinelleClientId && !(reglage.services ?? []).includes("veille-technique")) return null;
-
-  const resultat = await provisionOne(await voeuSentinelle(reglage), { rescan: false });
-  return resultat.ok ? `Sentinelle : ${resultat.message}` : `Sentinelle non alignée : ${resultat.message}`;
 }

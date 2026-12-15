@@ -1,7 +1,6 @@
 import * as React from "react";
 import { Link } from "@/i18n/navigation";
 import { BlueprintSection, SectionHeading } from "@/components/aspect/section";
-import { OFFER_PRICE_LABEL } from "@/lib/sentinelle-offer";
 import { CTO_COMMITMENT, CTO_PATH, CTO_TIER_ROWS, CTO_TIERS } from "@/lib/cto-externalise";
 import {
   MAINTENANCE_COMMITMENT,
@@ -86,12 +85,6 @@ export function MaintenancePaliers({ index, tone }: Props) {
         <p className="mt-2 max-w-3xl font-inter-tight text-base leading-relaxed text-mid-gray">{MAINTENANCE_ONBOARDING.fr.body}</p>
         <p className="mt-4 font-inter-tight text-sm text-mid-gray">
           {MAINTENANCE_MAX_SITES} sites suivis au maximum en même temps : chaque rapport est relu.
-        </p>
-      </div>
-      <div className="border-t border-dark-gray px-6 py-5 lg:px-8">
-        <p className="max-w-3xl font-inter-tight text-sm leading-relaxed text-mid-gray">
-          Vous avez déjà un prestataire, ou vous intervenez vous-même ? La veille se souscrit seule depuis
-          l&apos;analyse de votre site : Sentinelle, {OFFER_PRICE_LABEL}, sans engagement.
         </p>
       </div>
     </BlueprintSection>

@@ -17,11 +17,10 @@ import {
   type VisibleGroup,
 } from "@cto/espace";
 import { lettersForClient } from "@cto/letters";
-import { sentinelleStateFor, type SentinelleVerdict } from "@cto/sentinelle";
 import { auditPath, sortCartographie, sortRecentFirst, sortRoadmap } from "./livrables";
 import { ActionTag, actionMeta, CarteReponse, LigneCarte, LigneVide, livrableHref } from "./pilotage";
 import { Espace, sectionHref, sectionsAvecInformation, type EspaceContext } from "./shell";
-import { formatDay, Tag, type Tone } from "./ui";
+import { formatDay, Tag } from "./ui";
 import { CarteActions, CarteMissions, CarteSite, CarteVeille } from "./vues";
 import type { Viewer } from "./viewer";
 
@@ -275,94 +274,6 @@ function CarteCartographie({ viewer, context }: { viewer: Viewer; context: Espac
   );
 }
 
-async function CarteFicheTechnique({ viewer }: { viewer: Viewer }) {
-  const state = await sentinelleStateFor(viewer.clientId);
-  const composants = state?.data.stack.components ?? [];
-  const sansVersion = state?.data.stack.withoutVersion ?? 0;
-  const verdict: Verdict = !state
-    ? { headline: "Fiche en cours d'établissement", tone: "neutre" }
-    : {
-        headline: `${composants.length} ${pluriel(composants.length, "composant relevé", "composants relevés")}${
-          sansVersion > 0 ? `, ${sansVersion} sans version connue` : ""
-        }`,
-        tone: sansVersion > 0 ? "attention" : "neutre",
-      };
-
-  return (
-    <CarteReponse
-      question="De quoi votre site est-il fait ?"
-      verdict={verdict}
-      pied={{ href: lienSection(viewer, "fiche-technique"), label: "Toute la fiche technique" }}
-    >
-      {composants.length === 0 ? (
-        <LigneVide>La plateforme, les extensions et l&rsquo;hébergement apparaîtront ici après le premier relevé.</LigneVide>
-      ) : (
-        composants.slice(0, LIGNES).map((composant) => (
-          <LigneCarte
-            key={`${composant.type}-${composant.slug}-${composant.site ?? ""}`}
-            titre={composant.label}
-            href={lienSection(viewer, "fiche-technique")}
-            tag={composant.openAlerts > 0 ? <Tag tone="alerte">{composant.openAlerts} alerte{composant.openAlerts > 1 ? "s" : ""}</Tag> : null}
-            meta={composant.version ? `version ${composant.version}` : "version inconnue"}
-          />
-        ))
-      )}
-    </CarteReponse>
-  );
-}
-
-// ─── Veille ──────────────────────────────────────────────────────────────
-
-const ALERTE: Record<SentinelleVerdict, { tone: Tone; mot: string }> = {
-  red: { tone: "alerte", mot: "Critique" },
-  orange: { tone: "attention", mot: "À surveiller" },
-  green: { tone: "fait", mot: "Sans risque" },
-  info: { tone: "neutre", mot: "Information" },
-};
-
-async function CarteVeilleTechnique({ viewer }: { viewer: Viewer }) {
-  const state = await sentinelleStateFor(viewer.clientId);
-  const alertes = state ? [...state.data.alerts].sort((a, b) => b.at.localeCompare(a.at)) : [];
-  const critiques = alertes.filter((alerte) => alerte.verdict === "red").length;
-  const aSurveiller = alertes.filter((alerte) => alerte.verdict === "orange").length;
-  const verdict: Verdict = !state
-    ? { headline: "Surveillance en cours de mise en place", tone: "neutre" }
-    : critiques > 0
-      ? { headline: `${critiques} ${pluriel(critiques, "alerte critique", "alertes critiques")} sur 6 mois`, tone: "alerte" }
-      : aSurveiller > 0
-        ? { headline: `${aSurveiller} ${pluriel(aSurveiller, "point", "points")} à surveiller sur 6 mois`, tone: "attention" }
-        : { headline: `${state.data.stack.components.length} composants suivis, rien de critique`, tone: "fait" };
-
-  return (
-    <CarteReponse
-      question="Vos composants sont-ils exposés ?"
-      verdict={verdict}
-      pied={{ href: lienSection(viewer, "veille-technique"), label: "Toute la veille technique" }}
-    >
-      {alertes.length === 0 ? (
-        <LigneVide>
-          {state
-            ? "Aucune alerte sur les six derniers mois."
-            : "Les alertes apparaîtront ici après le premier relevé de votre site."}
-        </LigneVide>
-      ) : (
-        alertes.slice(0, LIGNES).map((alerte) => {
-          const { tone, mot } = ALERTE[alerte.verdict ?? "info"];
-          return (
-            <LigneCarte
-              key={alerte.ref}
-              titre={alerte.title}
-              href={lienSection(viewer, "veille-technique")}
-              tag={<Tag tone={tone}>{mot}</Tag>}
-              meta={`${alerte.component} · ${formatDay(new Date(alerte.at))}`}
-            />
-          );
-        })
-      )}
-    </CarteReponse>
-  );
-}
-
 // ─── Contrats ────────────────────────────────────────────────────────────
 
 function CartePropositions({ viewer, context }: { viewer: Viewer; context: EspaceContext }) {
@@ -453,8 +364,6 @@ async function carte(key: SectionKey, viewer: Viewer, context: EspaceContext): P
       return <CarteDocuments viewer={viewer} context={context} />;
     case "site":
       return <CarteSite viewer={viewer} context={context} />;
-    case "fiche-technique":
-      return <CarteFicheTechnique viewer={viewer} />;
     case "apercus":
       return <CarteApercus viewer={viewer} context={context} />;
     case "cartographie":
@@ -463,8 +372,6 @@ async function carte(key: SectionKey, viewer: Viewer, context: EspaceContext): P
       return <CarteActions viewer={viewer} context={context} />;
     case "veille":
       return <CarteVeille viewer={viewer} lettres={await lettersForClient(viewer.clientId)} libelle="Lettres et alertes" />;
-    case "veille-technique":
-      return <CarteVeilleTechnique viewer={viewer} />;
     case "propositions":
       return <CartePropositions viewer={viewer} context={context} />;
     case "prestations":

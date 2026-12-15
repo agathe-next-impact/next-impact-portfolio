@@ -5,8 +5,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * `/admin-cto` seul n'affiche rien en propre — la connexion vit sous
- * `/connexion`, le tableau de bord sous `/pilotage` (comme `/admin/sentinelle`
- * pour l'autre produit). Sans cette page, l'URL « évidente » à taper ou à
+ * `/connexion`, le tableau de bord sous `/pilotage`. Sans cette page, l'URL « évidente » à taper ou à
  * garder en favori 404ait faute de route exacte à ce segment.
  */
 export default async function AdminCtoRootPage() {

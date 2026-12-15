@@ -7,8 +7,6 @@ import { VueAccompagnement } from "../../../../../../espace-direction/accompagne
 import { VueApercus } from "../../../../../../espace-direction/apercus";
 import { VuePrestations } from "../../../../../../espace-direction/prestations";
 import { loadEspace } from "../../../../../../espace-direction/shell";
-import { VueFicheTechnique } from "../../../../../../espace-direction/fiche-technique";
-import { VueVeilleTechnique } from "../../../../../../espace-direction/veille-technique";
 import {
   VueAgir,
   VueAudit,
@@ -51,13 +49,10 @@ export const dynamic = "force-dynamic";
  */
 export default async function EspaceAdminPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string; chemin?: string[] }>;
-  searchParams: Promise<{ semaine?: string }>;
 }) {
   const { id, chemin = [] } = await params;
-  const { semaine } = await searchParams;
   const viewer = await viewerForClient(id);
   if (!viewer) notFound();
 
@@ -78,8 +73,6 @@ export default async function EspaceAdminPage({
         return <VueAudit viewer={viewer} context={context} />;
       case "site":
         return <VueSite viewer={viewer} context={context} />;
-      case "fiche-technique":
-        return <VueFicheTechnique viewer={viewer} context={context} />;
       case "apercus":
         return <VueApercus viewer={viewer} context={context} />;
       case "cartographie":
@@ -89,9 +82,7 @@ export default async function EspaceAdminPage({
       case "propositions":
         return <VuePropositions viewer={viewer} context={context} />;
       case "veille":
-        return <VueVeille viewer={viewer} context={context} semaine={semaine} />;
-      case "veille-technique":
-        return <VueVeilleTechnique viewer={viewer} context={context} />;
+        return <VueVeille viewer={viewer} context={context} />;
       case "documents":
         return <VueDocuments viewer={viewer} context={context} />;
       case "lettres":

@@ -383,8 +383,8 @@ export default function CtoExternalisePage() {
               Contact
               <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
-            <Link href="/scan" className={HERO_BTN_SECONDARY}>
-              {isEn ? "Book my free audit" : "Réserver mon audit gratuit"}
+            <Link href="/outils" className={HERO_BTN_SECONDARY}>
+              {isEn ? "Try the free tools" : "Essayez les outils gratuits"}
             </Link>
           </div>
         </Reveal>

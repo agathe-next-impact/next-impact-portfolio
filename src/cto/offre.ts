@@ -50,7 +50,6 @@ export const NOMS_SERVICES: Record<string, string> = {
   audit: "Audit",
   "suivi-technique": "Suivi et maintenance du site",
   "veille-personnalisee": "Veille personnalisée",
-  "veille-technique": "Veille technique (Sentinelle)",
   prestations: "Suivi de vos missions",
 };
 
@@ -82,7 +81,7 @@ export const SERVICES_A_AJOUTER: { code: string; nom: string; apport: string }[]
     code: "suivi-technique",
     nom: "Suivi et maintenance",
     apport:
-      "Votre site tenu à jour, sauvegardé et surveillé chaque nuit, avec la veille technique Sentinelle comprise.",
+      "Votre site tenu à jour, sauvegardé et surveillé chaque nuit.",
   },
   {
     code: "veille-personnalisee",

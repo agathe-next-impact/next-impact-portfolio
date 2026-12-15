@@ -50,8 +50,9 @@ import { ECHANGE_NAME, ECHANGE_URL, OFFERS as CONSEIL_OFFERS } from "@/lib/visio
 // La veille technique et stratégique est ce qui distingue chaque offre
 // (arbitrage d'Agathe du 2026-09-27, ADR-014). Elle a deux formes, portées par
 // les étapes : une PREMIÈRE ANALYSE dans l'audit et dans les prestations, une
-// veille EN CONTINU dans le suivi et maintenance et dans la direction
-// technique. Voir VEILLE ci-dessous : un seul endroit où elle se définit.
+// veille EN CONTINU dans la direction technique (veille dédiée). Le suivi et
+// maintenance n'en porte plus depuis le retrait de Sentinelle (2026-12-15).
+// Voir VEILLE ci-dessous : un seul endroit où elle se définit.
 //
 // Bilingue pour ce que la home et le menu affichent ; le contenu des pages de
 // pack (`page`) est en français seulement, l'anglais suit la validation du
@@ -137,12 +138,12 @@ export const VEILLE: Record<VeilleMode, { label: Bi; ou: Bi; detail: Bi }> = {
   continu: {
     label: { fr: "Veille écosystème et technos", en: "Ecosystem and tech watch" },
     ou: {
-      fr: "Dans le suivi et maintenance et dans la direction technique",
-      en: "In care and maintenance and in technical direction",
+      fr: "Dans la direction technique",
+      en: "In technical direction",
     },
     detail: {
-      fr: "Une fois le site en ligne, la veille continue : les composants installés chez vous sont suivis, une alerte part quand l'un d'eux devient un risque, et vous lisez ce que ça change pour la suite.",
-      en: "Once the site is live, the watch goes on: the components you run are tracked, an alert goes out when one becomes a risk, and you read what it changes for what comes next.",
+      fr: "Une fois le site en ligne, la veille continue : une page par mois sur ce qui menace ce que vous faites tourner, fins de support, failles, obligations, et sur ce que le contexte rend possible.",
+      en: "Once the site is live, the watch goes on: one page a month on what puts at risk what you run, end-of-support dates, vulnerabilities, obligations, and on what the context makes possible.",
     },
   },
 };
@@ -159,7 +160,7 @@ export interface PackStep {
   detail: Bi;
   prix: Bi;
   href: string;
-  /** Lien hors de app/[locale]/ (ex. /scan) : balise <a>, pas le Link i18n. */
+  /** Lien simple (ex. /outils) : balise <a>, pas le Link i18n. */
   plain?: boolean;
   /** Forme de veille que l'étape porte, quand elle en porte une. */
   veille?: VeilleMode;
@@ -342,15 +343,15 @@ const PREMIERE_ANNEE: Bi = { fr: "la première année", en: "the first year" };
 
 // ─── Étapes communes ────────────────────────────────────────────────────────
 
-const STEP_ANALYSE: PackStep = {
+const STEP_OUTILS: PackStep = {
   quand: "avant",
-  offre: { fr: "Analyse du site", en: "Site analysis" },
+  offre: { fr: "Outils gratuits", en: "Free tools" },
   detail: {
-    fr: "Une adresse, deux minutes, aucun accès demandé : de quoi votre site est fait, et ce qui est à risque.",
-    en: "One address, two minutes, no access required: what your site is made of, and what is at risk.",
+    fr: "Sélecteur techno, « Réparer ou refaire ? », visibilité dans les moteurs IA : situez votre site et votre projet, sans inscription.",
+    en: "Tech selector, \"Repair or rebuild?\", visibility in AI engines: size up your site and your project, no sign-up.",
   },
   prix: GRATUIT,
-  href: "/scan",
+  href: "/outils",
   plain: true,
 };
 
@@ -382,11 +383,10 @@ const STEP_AUDIT: PackStep = {
 function stepSuivi(kind: SiteKind): PackStep {
   return {
     quand: "apres",
-    veille: "continu",
     offre: { fr: "Suivi et maintenance", en: "Care and maintenance" },
     detail: {
-      fr: `${SUIVI_INCLUS_MOIS} mois de suivi inclus, puis le palier Essentiel : surveillance, sauvegardes, mises à jour vérifiées, rapport chaque mois. Sentinelle incluse.`,
-      en: `${SUIVI_INCLUS_MOIS} months of care included, then the Essential tier: monitoring, backups, checked updates, a report every month. Sentinelle included.`,
+      fr: `${SUIVI_INCLUS_MOIS} mois de suivi inclus, puis le palier Essentiel : surveillance, sauvegardes, mises à jour vérifiées, rapport chaque mois.`,
+      en: `${SUIVI_INCLUS_MOIS} months of care included, then the Essential tier: monitoring, backups, checked updates, a report every month.`,
     },
     prix: parMois(maintenanceMonthly("essentiel", kind)),
     href: MAINTENANCE_PATH,
@@ -455,7 +455,7 @@ function budgetTrajectoire(slug: TrajectoireSlug, avant: "echange" | "audit"): P
 
 const BUDGET_DEVIS: PackBudget = {
   lines: [
-    { label: { fr: "Analyse du site", en: "Site analysis" }, amount: 0, display: GRATUIT },
+    { label: { fr: "Outils gratuits", en: "Free tools" }, amount: 0, display: GRATUIT },
     { label: ECHANGE_NAME, amount: 0, display: GRATUIT },
   ],
   total: 0,
@@ -467,10 +467,10 @@ const BUDGET_DEVIS: PackBudget = {
 };
 
 // Pack Audit (ADR-022) : rétabli après une coupe accidentelle lors de
-// l'ADR-023. L'analyse gratuite, puis l'audit + roadmap, en une fois.
+// l'ADR-023. Les outils gratuits, puis l'audit + roadmap, en une fois.
 const BUDGET_AUDIT: PackBudget = {
   lines: [
-    { label: { fr: "Analyse du site", en: "Site analysis" }, amount: 0, display: GRATUIT },
+    { label: { fr: "Outils gratuits", en: "Free tools" }, amount: 0, display: GRATUIT },
     { label: { fr: "Audit + roadmap", en: "Audit + roadmap" }, amount: AUDIT },
   ],
   total: AUDIT,
@@ -481,7 +481,7 @@ const ESSENTIEL_WP = maintenanceMonthly("essentiel", "wordpress");
 
 const BUDGET_SUIVI: PackBudget = {
   lines: [
-    { label: { fr: "Analyse du site", en: "Site analysis" }, amount: 0, display: GRATUIT },
+    { label: { fr: "Outils gratuits", en: "Free tools" }, amount: 0, display: GRATUIT },
     {
       label: { fr: "Mise sous suivi, une fois", en: "Care onboarding, once" },
       amount: MAINTENANCE_ONBOARDING_VALUE,
@@ -539,7 +539,6 @@ const INCLUS_PRESTATION = [
   "Première analyse de veille technique et stratégique",
   "Échange de 15 minutes gratuit avant de décider",
   `${SUIVI_INCLUS_MOIS} mois de suivi inclus`,
-  "Veille en continu dans le suivi, Sentinelle incluse",
   "Prix et délai écrits avant de commencer",
 ];
 
@@ -571,7 +570,7 @@ export const SITUATIONS: Situation[] = [
       en: "Know where to start: keep, evolve or rebuild, and what needs checking.",
     },
     steps: [
-      STEP_ANALYSE,
+      STEP_OUTILS,
       {
         ...STEP_ECHANGE,
         quand: "pendant",
@@ -596,7 +595,7 @@ export const SITUATIONS: Situation[] = [
       // titre (« un avis tranché avant d'engager un budget ») ni ses mots-clés
       // ne sont repris ici.
       metaTitle: "Devis de refonte à juger : garder, faire évoluer ou refaire ?",
-      metaDescription: `Un devis de refonte sur la table, ou une décision à prendre sur votre site ? Analyse gratuite, échange de 15 minutes gratuit, puis un audit documenté si la décision engage un budget.`,
+      metaDescription: `Un devis de refonte sur la table, ou une décision à prendre sur votre site ? Outils gratuits, échange de 15 minutes gratuit, puis un audit documenté si la décision engage un budget.`,
       keywords: [
         "second avis devis site internet",
         "juger un devis de refonte",
@@ -655,7 +654,7 @@ export const SITUATIONS: Situation[] = [
       en: "A verifiable assessment and a costed, step-by-step plan, before you sign anything.",
     },
     steps: [
-      STEP_ANALYSE,
+      STEP_OUTILS,
       { ...STEP_AUDIT, quand: "pendant" },
       {
         quand: "apres",
@@ -989,7 +988,6 @@ export const SITUATIONS: Situation[] = [
         "Première analyse de veille technique et stratégique",
         "Audit + roadmap avant le premier développement",
         `${SUIVI_INCLUS_MOIS} mois de suivi inclus`,
-        "Veille en continu dans le suivi, Sentinelle incluse",
         "Prix et délai écrits avant de commencer",
       ],
       faq: [
@@ -1027,7 +1025,7 @@ export const SITUATIONS: Situation[] = [
       en: "Monitoring, backups, checked updates and a report every month.",
     },
     steps: [
-      STEP_ANALYSE,
+      STEP_OUTILS,
       {
         quand: "pendant",
         offre: { fr: "Mise sous suivi", en: "Care onboarding" },
@@ -1045,12 +1043,11 @@ export const SITUATIONS: Situation[] = [
         quand: "apres",
         offre: { fr: "Suivi et maintenance", en: "Care and maintenance" },
         detail: {
-          fr: "Palier Essentiel : disponibilité surveillée, sauvegarde quotidienne, mises à jour vérifiées, rapport mensuel. Sentinelle incluse.",
-          en: "Essential tier: uptime monitored, daily backup, checked updates, monthly report. Sentinelle included.",
+          fr: "Palier Essentiel : disponibilité surveillée, sauvegarde quotidienne, mises à jour vérifiées, rapport mensuel.",
+          en: "Essential tier: uptime monitored, daily backup, checked updates, monthly report.",
         },
         prix: parMois(ESSENTIEL_WP),
         href: MAINTENANCE_PATH,
-        veille: "continu",
       },
     ],
     budget: BUDGET_SUIVI,
@@ -1066,7 +1063,7 @@ export const SITUATIONS: Situation[] = [
       // /maintenance-wordpress : ni son titre (« surveillé, à jour et
       // sauvegardé ») ni la liste de ce qui est surveillé ne sont repris ici.
       metaTitle: "Votre site tourne, personne ne le tient : par où commencer",
-      metaDescription: `Votre site fonctionne et personne ne le tient ? Le parcours : analyse gratuite, état des lieux, puis suivi mensuel, à partir de ${fr(ESSENTIEL_WP)} HT par mois.`,
+      metaDescription: `Votre site fonctionne et personne ne le tient ? Le parcours : outils gratuits, état des lieux, puis suivi mensuel, à partir de ${fr(ESSENTIEL_WP)} HT par mois.`,
       keywords: [
         "site WordPress sans maintenance",
         "site WordPress jamais mis à jour",
@@ -1131,22 +1128,6 @@ export const SITUATIONS: Situation[] = [
             },
           ],
         },
-        {
-          titre: "Veille techno",
-          sousTitre: "Information mensuelle sur les technos et les modifications nécessaires ou possibles sur votre site",
-          cartes: [
-            {
-              titre: "Alertes",
-              detail:
-                "Les composants installés chez vous sont suivis : quand l'un d'eux devient un risque, fin de support ou faille publiée, une alerte part.",
-            },
-            {
-              titre: "Lettres de veille",
-              detail:
-                "Deux lettres par mois disent ce que les évolutions changent pour votre site : ce qu'il faut modifier, et ce qui devient possible. Sentinelle incluse.",
-            },
-          ],
-        },
           ],
         },
       ],
@@ -1158,7 +1139,6 @@ export const SITUATIONS: Situation[] = [
         href: "/espace-client",
       },
       inclus: [
-        "Veille en continu, Sentinelle incluse",
         "Rapport mensuel dans votre espace en ligne",
         "Engagement de 3 mois, puis au mois",
         "Deux mois offerts au paiement annuel",

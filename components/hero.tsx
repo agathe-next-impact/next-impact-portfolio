@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -22,8 +23,8 @@ import { Marquee } from "@/components/visuals/marquee";
 // sous-titre « Création & Refonte » (demande d'Agathe du 2026-11-22) ;
 // les deux prix suivent, sans phrase d'accroche (retirée de tous les héros à la
 // demande d'Agathe, 2026-11-22). Deux boutons : le renvoi vers les deux cartes,
-// juste sous la bande de preuve, puis l'échange gratuit (chaud). La preuve chiffrée vient dessous (ProofStrip) ; ici, la présence
-// humaine (photo) et les logos clients.
+// juste sous la bande de preuve, puis l'échange gratuit (chaud). La preuve chiffrée vient dessous (ProofStrip) ; ici, la vidéo
+// de présentation (à la place de la photo depuis le 2026-12-15) et les logos clients.
 //
 // Titre, sous-titre et prix : `hero` de lib/home-content.ts, qui lit
 // noms et prix dans lib/prestations-web.ts.
@@ -58,6 +59,22 @@ export default function Hero() {
   const t = useTranslations("hero");
   const { hero } = getHomeContent(locale);
   const isEn = locale === "en";
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Pas de lecture automatique pour qui réduit les animations : la vidéo
+  // reste sur sa première image.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => {
+      if (media.matches) video.pause();
+      else void video.play().catch(() => {});
+    };
+    apply();
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, []);
 
   return (
     <BlueprintSection
@@ -107,23 +124,28 @@ export default function Hero() {
           </div>
         </Reveal>
 
-        {/* Qui le fait : la présence humaine */}
+        {/* Vidéo de présentation (demande d'Agathe du 2026-12-15), à la place
+            de la photo, dans le même cadre 4/5 (la vidéo fait 1080 × 1350).
+            Muette, en boucle, `preload="metadata"` : elle ne charge que l'en-tête
+            avant de démarrer et n'entre pas dans le calcul du LCP (pas de
+            poster). Mise en pause si l'utilisateur réduit les animations. */}
         <Reveal delay={0.12} className="relative mx-auto w-full max-w-[420px]">
           <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-dark-gray bg-obsidian">
-            <Image
-              src="/img/agathe.png"
-              alt={
+            <video
+              ref={videoRef}
+              src="/video/next-impact-promohome.mp4"
+              aria-label={
                 isEn
-                  ? "Agathe Karinthi-Martin, founder of Next Impact Digital, at her workstation"
-                  : "Agathe Karinthi-Martin, fondatrice de Next Impact Digital, à son poste de travail"
+                  ? "Next Impact Digital presentation video"
+                  : "Vidéo de présentation de Next Impact Digital"
               }
-              fill
-              priority
-              className="object-cover object-center"
-              sizes="(min-width: 1024px) 420px, 100vw"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              className="absolute inset-0 h-full w-full object-cover object-center"
             />
-            {/* Légende de la photo (nom et phrase) retirée à la demande d'Agathe
-                (2026-11-21), avec son dégradé. Le texte alternatif garde le nom. */}
           </div>
           <div className="absolute -top-3 right-0 flex items-center gap-1.5 border border-dark-gray bg-jet px-3 py-1">
             <span className="status-dot" />

@@ -8,7 +8,6 @@ export interface ValeursSite {
   name?: string;
   url?: string;
   wpUmbrellaProjectId?: number | null;
-  watch?: boolean;
   suiviFormule?: string | null;
   sansSuivi?: boolean;
 }
@@ -46,10 +45,6 @@ export function ChampsSite({ n, valeurs = {} }: { n: number; valeurs?: ValeursSi
           <option value="Essentiel">Essentiel</option>
           <option value="Actif">Actif</option>
         </select>
-      </label>
-      <label className="flex items-center gap-2 self-end pb-2 font-inter-tight text-sm text-foreground sm:col-span-2">
-        <input type="checkbox" name={nom("veille")} defaultChecked={valeurs.watch} />
-        Veille technique (Sentinelle)
       </label>
       <label className="flex items-center gap-2 self-end pb-2 font-inter-tight text-sm text-foreground sm:col-span-2">
         <input type="checkbox" name={nom("sansSuivi")} defaultChecked={valeurs.sansSuivi} />

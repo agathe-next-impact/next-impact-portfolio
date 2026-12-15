@@ -166,8 +166,8 @@ export async function GET() {
       // Offre récurrente de direction technique — bilingue FR + EN, donc dans
       // les pages localisées (alternates hreflang générés).
       { path: "cto-externalise", source: "app/[locale]/cto-externalise/page.tsx", changefreq: "monthly", priority: 0.8 },
-      // audit-site-web retiré du sitemap : la route redirige (vers /scan depuis
-      // l'ADR-012, next.config.mjs), ce n'est plus une page indexable.
+      // audit-site-web retiré du sitemap : la route redirige (vers /outils depuis
+      // le 2026-12-15, next.config.mjs), ce n'est plus une page indexable.
       { path: "outils", source: "app/[locale]/outils/page.tsx", changefreq: "monthly", priority: 0.7 },
       { path: "outils/audit-pwa", source: "app/[locale]/outils/audit-pwa/page.tsx", changefreq: "monthly", priority: 0.6 },
       // Outils de qualification rattachés aux rubriques du hub.
@@ -196,9 +196,6 @@ export async function GET() {
       // /veille retirée (404) le 2026-10-14, ADR-043.
       // Récapitulatif de toutes les offres, par moment (ADR-012).
       { path: "tarifs", source: "app/[locale]/tarifs/page.tsx", changefreq: "monthly", priority: 0.8 },
-      // Analyse gratuite du site : le CTA froid, indexé depuis le 2026-09-28.
-      // Hors [locale] (groupe (sentinelle)), français seulement.
-      { path: "scan", source: "app/(sentinelle)/scan/page.tsx", changefreq: "monthly", priority: 0.8 },
       // Visite de l'espace en ligne + accès aux deux connexions (ADR-012).
       { path: "espace-client", source: "app/[locale]/espace-client/page.tsx", changefreq: "monthly", priority: 0.5 },
       // Suivi et maintenance, page d'atterrissage du moment « Gérer » : au

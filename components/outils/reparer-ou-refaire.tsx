@@ -226,7 +226,7 @@ function getCtas(tier: Tier) {
   if (tier === "reparer")
     return {
       primary: { fr: "Contact", en: "Contact", href: "/contact" },
-      secondary: { fr: "Auditer mon site", en: "Audit my site", href: "/scan" },
+      secondary: { fr: "Voir les autres outils", en: "See the other tools", href: "/outils" },
     };
   if (tier === "optimiser")
     return {

@@ -88,15 +88,15 @@ export default function CaseStudiesClient({ cards }: { cards: CaseStudyCard[] })
                 }
                 description={
                   isEn
-                    ? "Book a free audit to compare it to these projects. Then, if it helps, let's talk."
-                    : "Réservez un audit gratuit pour le comparer à ces projets. Puis, si c'est utile, on en discute."
+                    ? "Size it up with the free tools, then compare it to these projects. If it helps, let's talk."
+                    : "Situez-le avec les outils gratuits, puis comparez-le à ces projets. Si c'est utile, on en discute."
                 }
               />
               <div className="flex flex-wrap gap-3">
                 {/* Froid en primaire : un prospect qui vérifie n'est pas prêt pour
                     un RDV — on lui donne d'abord de quoi se situer. */}
-                <Link href="/scan" className={CTA_PRIMARY}>
-                  {isEn ? "Book my free audit" : "Réserver mon audit gratuit"}
+                <Link href="/outils" className={CTA_PRIMARY}>
+                  {isEn ? "Try the free tools" : "Essayez les outils gratuits"}
                   <ArrowRight size={14} />
                 </Link>
                 {/* Chaud en secondaire : le RDV reste accessible pour les prêts. */}

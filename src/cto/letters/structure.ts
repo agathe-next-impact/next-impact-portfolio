@@ -12,8 +12,8 @@ import type { Block, Span } from "../notion/blocks";
 // Ce module le retrouve, pour que la page puisse le montrer en grille (niveaux
 // de pression, urgences, frise des échéances) au lieu d'un long texte continu.
 //
-// Il ne connaît pas les SOURCES des lettres (atelier, Signaux Faibles,
-// Sentinelle, et celles qui viendront) : il connaît des FORMES, et toute lettre
+// Il ne connaît pas les SOURCES des lettres (atelier, Signaux Faibles, et
+// celles qui viendront) : il connaît des FORMES, et toute lettre
 // passe par le même découpage. Les formes reconnues aujourd'hui :
 //
 //  - sections en h2, ou en h1 quand le corps en compte plusieurs (les éditions
@@ -315,7 +315,7 @@ function lireAxesTendance(blocs: Block[]): Axe[] | null {
 }
 
 /**
- * Variante à h3 numérotés (Sentinelle) : « 1. Commercial : offre, conversion »
+ * Variante à h3 numérotés : « 1. Commercial : offre, conversion »
  * puis ses paragraphes, dont un verdict en attaque (« **À traiter** · Cette
  * semaine : … »). Un h3 non numéroté clôt les axes : ce qui suit est rendu par
  * l'appelant comme une section à part.

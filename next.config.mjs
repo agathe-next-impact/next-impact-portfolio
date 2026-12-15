@@ -33,14 +33,6 @@ const nextConfig = {
       },
     ],
   },
-  // Le prompt système de Sentinelle est lu sur le disque au moment de rédiger
-  // une alerte (c'est un livrable produit, éditable sans toucher au code). Le
-  // file tracing de Vercel n'embarque que ce qu'il voit importé : un fichier lu
-  // par son chemin doit être déclaré, sans quoi la rédaction marche en local et
-  // échoue en production.
-  outputFileTracingIncludes: {
-    '/api/sentinelle/inngest': ['./src/sentinelle/redaction/*.md'],
-  },
   experimental: {
     // Compilation en worker conservée pour la vitesse, MAIS on retire
     // parallelServerCompiles : compiler serveur + client simultanément double
@@ -128,10 +120,16 @@ const nextConfig = {
         destination: '/en/solutions-web',
         permanent: true,
       },
-      // L'analyse du site (/scan, app/(sentinelle)) n'est pas localisée. Un
-      // Link i18n rendu sur une page anglaise produit /en/scan, qui répondait
-      // 404 (ex. CTA de /en/sentinelle) : on le ramène à l'URL unique.
-      { source: '/en/scan', destination: '/scan', permanent: true },
+      // L'analyse de site (/scan) est retirée le 2026-12-15 (ADR-049) : ses
+      // adresses, rapports compris, renvoient vers les outils gratuits.
+      { source: '/scan', destination: '/outils', permanent: true },
+      { source: '/scan/:path*', destination: '/outils', permanent: true },
+      { source: '/en/scan', destination: '/outils', permanent: true },
+      { source: '/en/scan/:path*', destination: '/outils', permanent: true },
+      // Sentinelle (veille par abonnement) est retirée du site le 2026-12-15 :
+      // sa fiche renvoie vers le suivi et maintenance.
+      { source: '/sentinelle', destination: '/maintenance-wordpress', permanent: true },
+      { source: '/en/sentinelle', destination: '/maintenance-wordpress', permanent: true },
       // La carte mentale de la documentation est retirée : la page faisait un
       // redirect() applicatif (307). Redirection permanente déclarée ici.
       { source: '/documentation/mind-map', destination: '/documentation', permanent: true },
@@ -191,24 +189,25 @@ const nextConfig = {
       // gratuit au lieu d'une demande de rendez-vous. /scan est en français
       // seulement : la variante /en y mène aussi. Permanentes depuis le
       // 2026-09-28 : /scan est indexée, les anciennes adresses lui cèdent leur poids.
+      // 2026-12-15 (ADR-049) : /scan est retiré, ces adresses mènent aux outils gratuits.
       {
         source: '/audit-site-web',
-        destination: '/scan',
+        destination: '/outils',
         permanent: true,
       },
       {
         source: '/en/audit-site-web',
-        destination: '/scan',
+        destination: '/outils',
         permanent: true,
       },
       {
         source: '/audit-site-ia',
-        destination: '/scan',
+        destination: '/outils',
         permanent: true,
       },
       {
         source: '/en/audit-site-ia',
-        destination: '/scan',
+        destination: '/outils',
         permanent: true,
       },
       // ── Élagage vague 5 : consolidation du stock WordPress headless ──

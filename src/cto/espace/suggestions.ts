@@ -49,7 +49,7 @@ export interface FaitsEspace {
   audits: number;
   /** Opportunités de la roadmap en attente d'arbitrage. */
   arbitrages: number;
-  /** Alertes critiques sur le site (relevé du suivi ou veille technique). */
+  /** Alertes critiques sur le site (relevé du suivi). */
   alertesCritiques: number;
   /** Suggestions masquées par la personne : id → ISO. */
   masquees: Record<string, string>;

@@ -2,13 +2,8 @@ import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
 
-// Client base de l'espace CTO.
-//
-// Volontairement distinct de celui de Sentinelle, bien qu'il pointe sur la même
-// base Neon et lui ressemble ligne pour ligne. La règle d'isolation interdit à
-// tout code hors `src/sentinelle/` d'importer ce périmètre ; recopier vingt
-// lignes de branchement est le prix, assumé, pour que les deux produits restent
-// séparables. Ce qu'ils partagent, c'est une base de données, pas du code.
+// Client base de l'espace CTO. Il partage la base Neon avec l'analyse de site
+// (`src/scan/db/client.ts`), pas son code.
 //
 // Driver HTTP : une requête HTTP par requête SQL, sans pool à maintenir. Le bon
 // choix en serverless, où un pool serait recréé à chaque démarrage à froid.

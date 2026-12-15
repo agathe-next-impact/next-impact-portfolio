@@ -20,7 +20,6 @@ import {
   type Action,
 } from "@cto/espace";
 import { ARCHIVE_MONTHS, letterForClient, lettersForClient, structureLettre, type LetterSummary } from "@cto/letters";
-import { digestsForClient } from "@cto/digest";
 import { siteReportsFor, type SiteState } from "@cto/site";
 import { idPropositionScenario } from "@cto/notion/scenarios";
 import type { PropositionDeScenario } from "./audit-formes";
@@ -29,7 +28,6 @@ import { CarteApercus } from "./apercus";
 import { CarteContrats } from "./contrats";
 import { CarteNotes } from "./notes-client";
 import { CarteProchaineEtape } from "./prochaine-etape";
-import { DigestSemaine } from "./digest";
 import { Historique } from "./historique";
 import { IconePartie } from "./icone-partie";
 import { Chapitre, LectureLongue } from "./lecture";
@@ -1193,25 +1191,10 @@ export async function VueDocuments({ viewer, context }: { viewer: Viewer; contex
   );
 }
 
-export async function VueVeille({
-  viewer,
-  context,
-  semaine,
-}: {
-  viewer: Viewer;
-  context: EspaceContext;
-  /** Semaine du digest à afficher (`2026-W39`) ; la plus récente par défaut. */
-  semaine?: string;
-}) {
-  const [lettres, digests] = await Promise.all([
-    lettersForClient(viewer.clientId),
-    digestsForClient(viewer.clientId),
-  ]);
+export async function VueVeille({ viewer, context }: { viewer: Viewer; context: EspaceContext }) {
+  const lettres = await lettersForClient(viewer.clientId);
   const since = context.since;
   const nouvelles = sortRecentFirst(context.items.filter((item) => item.kind === "veille"));
-  // Une semaine inconnue (lien ancien, faute de frappe) retombe sur la plus
-  // récente plutôt que sur une page vide.
-  const digest = digests.find((d) => d.week === semaine) ?? digests[0] ?? null;
 
   return (
     <Espace
@@ -1220,14 +1203,6 @@ export async function VueVeille({
       active="veille"
       title="Lettres et alertes"
     >
-      {digest ? (
-        <DigestSemaine
-          content={digest.content}
-          semaines={digests.map((d) => d.week)}
-          base={viewer.base}
-        />
-      ) : null}
-
       {/* La veille dédiée en entier ici (six d'emblée, la suite se déplie) :
           c'est désormais sa seule page. */}
       {nouvelles.length > 0 ? (
@@ -1343,7 +1318,7 @@ export async function VueLettre({
   if (!lettre) return null;
 
   // Toute lettre passe en grille quand sa forme est reconnue, quelle que soit
-  // sa source (atelier, Signaux Faibles, Sentinelle, et les suivantes) : c'est
+  // sa source (atelier, Signaux Faibles, et les suivantes) : c'est
   // `structureLettre` qui juge sur le corps. Sinon, le texte suivi.
   const structure = structureLettre(lettre.body, lettre.period);
   // La date et la source de la lettre, en face du retour : ce qui la situe,

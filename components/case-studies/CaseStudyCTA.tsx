@@ -15,7 +15,7 @@ const CALENDAR_URL = "https://calendar.app.google/RwZqaabSR5aDMnk46";
 /**
  * CTA de fin de fiche : le bouton chaud, fonction de la famille du cas (→ RDV).
  *
- * Le bouton froid « Réserver mon audit gratuit » (→ /scan) est retiré des
+ * Le bouton froid (alors « Réserver mon audit gratuit ») est retiré des
  * fiches à la demande d'Agathe (2026-11-21) : le bouton chaud, désormais seul,
  * prend le style principal. La clé i18n `cta.cold` reste en place pour le
  * rétablir.

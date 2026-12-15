@@ -10,7 +10,6 @@ import {
   AppWindow,
   BookOpen,
   ChevronRight,
-  ClipboardList,
   Compass,
   Download,
   FileSignature,
@@ -32,7 +31,6 @@ import {
   Receipt,
   Award,
   Search,
-  ShieldCheck,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -80,13 +78,11 @@ export type NavIconName =
   | "decisions"
   | "audit"
   | "site"
-  | "fiche-technique"
   | "apercus"
   | "cartographie"
   | "agir"
   | "propositions"
   | "veille"
-  | "veille-technique"
   | "documents"
   | "prestations"
   | "accompagnement";
@@ -98,13 +94,11 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   decisions: Gavel,
   audit: Search,
   site: Activity,
-  "fiche-technique": ClipboardList,
   apercus: AppWindow,
   cartographie: Layers,
   agir: ListChecks,
   propositions: Handshake,
   veille: BookOpen,
-  "veille-technique": ShieldCheck,
   documents: Folder,
   prestations: Receipt,
   accompagnement: Award,

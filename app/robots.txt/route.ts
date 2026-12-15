@@ -2,23 +2,12 @@ import { NextResponse } from "next/server";
 
 const baseUrl = "https://www.next-impact.digital";
 
-// Routes internes, exclues pour tous les robots sans exception.
+// Routes internes, exclues pour tous les robots sans exception : l'espace des
+// accompagnements (/espace-direction) et son admin (/admin-cto).
 //
-// Les pages Sentinelle portent déjà un `noindex` dans leur layout ; c'est la
-// seconde ceinture demandée par le plan (§ phase 2 bis). Le noindex empêche
-// l'indexation d'une page visitée, le Disallow empêche la visite : ni l'espace
-// abonné, ni l'admin, ni les rapports d'analyse — dont l'URL n'est pas secrète,
-// seulement difficile à deviner — n'ont à se retrouver dans un index.
-//
-// Les règles robots.txt sont des préfixes : « /espace » bloquait aussi
-// /espace-client, page vitrine indexable et présente au sitemap. On borne donc
-// l'espace abonné Sentinelle (/espace et /espace/…) et on nomme à part l'espace
-// des accompagnements (/espace-direction) et son admin (/admin-cto, déjà
-// couvert par /admin).
-//
-// /scan (page d'atterrissage de l'analyse) est indexée depuis le 2026-09-28 ;
-// seuls les rapports /scan/<id> restent exclus.
-const PRIVATE_PATHS = ["/scan/", "/admin", "/espace$", "/espace/", "/espace-direction"];
+// Les règles robots.txt sont des préfixes : on nomme chaque espace en entier
+// (« /espace » seul bloquerait /espace-client, page vitrine indexable).
+const PRIVATE_PATHS = ["/admin-cto", "/espace-direction"];
 
 // Pages de test internes, historiquement exclues des seuls moteurs de recherche.
 const TEST_PATHS = ["/demo/metadata-test", "/en/demo/metadata-test"];
@@ -63,7 +52,7 @@ const AI_ENGINES = [
 export async function GET() {
   const content = [
     "# Next Impact - robots.txt",
-    "# Public content is crawlable. API, internal test and Sentinelle routes are excluded.",
+    "# Public content is crawlable. API, internal test and private workspace routes are excluded.",
     "",
     ...SEARCH_ENGINES.map((agent) => `${block(agent, { tests: true })}\n`),
     "# AI search and answer engines",

@@ -32,7 +32,6 @@ import { isScenarioProposition, scenarioPropositions } from "./scenarios";
 import { alert, emptyFindings, merge, type Findings } from "./findings";
 import { checkColumns, COLUMNS, schemaWarning } from "./schema";
 import { syncLetters, type LettersReport } from "./letters";
-import { provisionSentinelle, type ProvisionReport, type WatchWish } from "../sentinelle/provision";
 import { veilleOfferte } from "../espace/veille-offerte";
 import { syncPersons, type PersonsReport } from "./persons";
 import { syncSitesFromNotion } from "./sites";
@@ -47,8 +46,6 @@ import {
   clientStatus,
   clientTier,
   clientVeilleOrganisations,
-  clientSentinelleId,
-  clientWatch,
   clientWpUmbrellaProjectId,
   clientCommercial,
   servicesOuverts,
@@ -144,8 +141,6 @@ export interface SyncReport {
   persons: PersonsReport;
   /** Le balayage des lettres de veille, hors livrables. */
   letters: LettersReport;
-  /** Le provisionnement Sentinelle piloté par la fiche (service « Veille technique »). */
-  veilleTechnique?: ProvisionReport;
   kinds: KindReport[];
   warnings: string[];
   /** Parmi `warnings`, ce qui touche un accès ou un rattachement (`findings.ts`). */
@@ -166,8 +161,6 @@ interface ClientResolution extends Findings {
   byVeilleOrganisation: Map<string, string>;
   /** Accompagnements dont la synchro est suspendue depuis l'admin (§ ci-dessous). */
   disabledClientIds: Set<string>;
-  /** Ce que chaque fiche demande à la veille technique (Sentinelle). */
-  watchWishes: WatchWish[];
   /**
    * Fin de la veille offerte, par accompagnement : null pour un client
    * récurrent (pas de fin). Les éditions datées après ne deviennent pas des
@@ -194,7 +187,6 @@ async function resolveClients(dryRun: boolean, force = false): Promise<ClientRes
   const byNotionPage = new Map<string, string>();
   const byOrganisation = new Map<string, string>();
   const byVeilleOrganisation = new Map<string, string>();
-  const watchWishes: WatchWish[] = [];
   /** Veille personnalisée cochée, mais aucune ligne de veille lisible (un seul avertissement pour tous). */
   const sansVeille: string[] = [];
   /** Raison sociale par accompagnement, pour nommer les deux fiches d'un doublon. */
@@ -305,7 +297,6 @@ async function resolveClients(dryRun: boolean, force = false): Promise<ClientRes
     await alignerFiche(page, id, name, warnings, dryRun);
     await adopterFicheOrganisation(page, id, name, findings, dryRun, byOrganisation, nomParClient);
 
-    const watch = clientWatch(page);
     // La veille est offerte à l'ouverture de l'espace (décision du
     // 2026-09-27) : un mois pour un client ponctuel, sans fin pour un client
     // récurrent. L'ouverture est la création de l'accompagnement ; une fiche
@@ -320,15 +311,6 @@ async function resolveClients(dryRun: boolean, force = false): Promise<ClientRes
           "les lettres déjà reçues resteraient sinon retirées de l'espace.",
       );
     }
-
-    watchWishes.push({
-      clientId: id,
-      company: name,
-      wanted: (services.includes("veille-technique") || veille.active) && clientStatus(page) !== "clos",
-      offerte: !services.includes("veille-technique"),
-      site: watch.site,
-      contact: watch.contact,
-    });
 
     const veilles = clientVeilleOrganisations(page);
     // Veille personnalisée cochée mais aucune ligne de veille lisible : ses
@@ -396,7 +378,7 @@ async function resolveClients(dryRun: boolean, force = false): Promise<ClientRes
     }
   }
 
-  return { byNotionPage, byOrganisation, byVeilleOrganisation, disabledClientIds, watchWishes, finVeille, ...findings };
+  return { byNotionPage, byOrganisation, byVeilleOrganisation, disabledClientIds, finVeille, ...findings };
 }
 
 /** Deux listes de services identiques, à l'ordre près (elles arrivent triées). */
@@ -425,12 +407,6 @@ async function alignerFiche(
   const tier = clientTier(page);
   const wpUmbrellaProjectId = clientWpUmbrellaProjectId(page);
   const services = clientServices(page);
-  const sentinelle = clientSentinelleId(page);
-  if (sentinelle.invalid) {
-    warnings.push(
-      `« ${name} » : « ID Sentinelle » n'est pas un identifiant valide — veille technique non reliée.`,
-    );
-  }
   if (services.unknown.length > 0) {
     warnings.push(
       `« ${name} » : service(s) inconnu(s) ignoré(s) — ${services.unknown.join(", ")}. ` +
@@ -449,14 +425,11 @@ async function alignerFiche(
       tier: ctoClients.tier,
       wpUmbrellaProjectId: ctoClients.wpUmbrellaProjectId,
       services: ctoClients.services,
-      sentinelleClientId: ctoClients.sentinelleClientId,
       contractStart: ctoClients.contractStart,
       suiviFormule: ctoClients.suiviFormule,
       suiviInclusJusquau: ctoClients.suiviInclusJusquau,
       suggestionsCoupees: ctoClients.suggestionsCoupees,
       notesClient: ctoClients.notesClient,
-      watchedSite: ctoClients.watchedSite,
-      watchContact: ctoClients.watchContact,
       servicesOuverts: ctoClients.servicesOuverts,
       notionDeletedAt: ctoClients.notionDeletedAt,
     })
@@ -471,15 +444,12 @@ async function alignerFiche(
     tier?: string;
     wpUmbrellaProjectId?: number;
     services?: string[] | null;
-    sentinelleClientId?: string | null;
     statusChangedAt?: Date;
     contractStart?: Date | null;
     suiviFormule?: string | null;
     suiviInclusJusquau?: Date | null;
     suggestionsCoupees?: boolean;
     notesClient?: string | null;
-    watchedSite?: string | null;
-    watchContact?: string | null;
     servicesOuverts?: Record<string, string>;
   } = {};
 
@@ -496,9 +466,6 @@ async function alignerFiche(
     patch.suggestionsCoupees = commercial.suggestionsCoupees;
   }
   if (commercial.notesClient !== actuel.notesClient) patch.notesClient = commercial.notesClient;
-  const veille = clientWatch(page);
-  if (veille.site !== actuel.watchedSite) patch.watchedSite = veille.site;
-  if (veille.contact !== actuel.watchContact) patch.watchContact = veille.contact;
   const ouverts = servicesOuverts(services.codes, actuel.servicesOuverts, new Date());
   if (JSON.stringify(ouverts) !== JSON.stringify(actuel.servicesOuverts)) patch.servicesOuverts = ouverts;
   if (status && status !== actuel.status) patch.status = status;
@@ -507,13 +474,6 @@ async function alignerFiche(
     patch.wpUmbrellaProjectId = wpUmbrellaProjectId;
   }
   if (!sameServices(servicesVoulus, actuel.services)) patch.services = servicesVoulus;
-  // Un identifiant mal formé ne délie pas un accompagnement déjà relié : on
-  // garde l'ancien plutôt que de couper la veille sur une faute de frappe.
-  // Colonne vide : on garde l'identifiant en base, que le provisionnement a pu
-  // poser lui-même. Seule une valeur saisie (relier un abonné existant) le remplace.
-  if (sentinelle.id && sentinelle.id !== actuel.sentinelleClientId) {
-    patch.sentinelleClientId = sentinelle.id;
-  }
   // Fiche revenue de la corbeille : l'accompagnement reparaît dans l'admin.
   if (actuel.notionDeletedAt) patch.notionDeletedAt = null;
   if (Object.keys(patch).length === 0) return;
@@ -525,9 +485,6 @@ async function alignerFiche(
       patch.wpUmbrellaProjectId ? `projet WP Umbrella → ${patch.wpUmbrellaProjectId}` : null,
       "services" in patch
         ? `services → ${patch.services ? patch.services.join(", ") : "affichage historique"}`
-        : null,
-      "sentinelleClientId" in patch
-        ? `veille technique → ${patch.sentinelleClientId ?? "déliée"}`
         : null,
       "contractStart" in patch ? "début du contrat" : null,
       "suiviFormule" in patch ? `formule suivi → ${patch.suiviFormule ?? "aucune"}` : null,
@@ -1438,20 +1395,6 @@ export async function syncFromNotion(
   );
   report.letters = lettres.report;
   merge(report, lettres);
-
-  // La veille technique en tout dernier : elle dépend des personnes (le nom du
-  // contact) et appelle un autre produit, dont une panne ne doit rien coûter au
-  // reste du balayage.
-  try {
-    const veille = await provisionSentinelle(clients.watchWishes, { dryRun });
-    report.veilleTechnique = veille.report;
-    merge(report, veille);
-  } catch (error) {
-    console.error("[cto] provisionnement Sentinelle impossible", error);
-    report.warnings.push(
-      `Veille technique non provisionnée (${error instanceof Error ? error.message : "erreur"}) : nouvel essai au prochain balayage.`,
-    );
-  }
 
   return report;
 }

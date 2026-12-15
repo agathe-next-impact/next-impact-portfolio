@@ -38,7 +38,7 @@ type NavHref = Parameters<typeof Link>[0]["href"];
 // identifiants techniques : seuls les libellés affichés ont changé.
 //
 // Bouton du header = l'échange gratuit sur Calendly, « Discutons-en »
-// (2026-09-28, remplace le lien vers /contact). L'analyse du site (CTA froid) et la prise de
+// (2026-09-28, remplace le lien vers /contact). Les outils gratuits (CTA froid) et la prise de
 // rendez-vous (CTA chaud) restent dans le tiroir mobile et en fin de page.
 
 // Nav depuis le 2026-11-21 (ADR-047, demande d'Agathe) : Audit · Studio
@@ -64,9 +64,9 @@ const SIMPLE_LINKS = [
   { key: "realisation", href: "/etudes-de-cas" },
 ] as const;
 
-// CTA froid : /scan vit hors de app/[locale]/ (groupe (sentinelle)) — balise
-// <a> et non le Link i18n, qui donnerait /en/scan en anglais.
-const SCAN_HREF = "/scan";
+// CTA froid : les outils gratuits (l'analyse /scan est retirée le 2026-12-15).
+// Balise <a> : la version anglaise est fermée, /outils suffit.
+const OUTILS_HREF = "/outils";
 // CTA chaud (navbar et tiroir mobile) : l'échange de 15 minutes, source unique CTA_CHAUD
 // (lib/visio-conseil.ts, ADR-023), libellé fixe de la charte §7.
 const CTA_HREF = CTA_CHAUD.href;
@@ -281,7 +281,7 @@ export default function Header() {
           – une rubrique ouverte liste ses offres en cibles tactiles d'au moins
             48 px : nom, sous-titre, prix à droite ; l'offre mise en avant garde
             son accent ; la page mère ferme la liste (« Voir la page … ») ;
-          – les deux actions (analyse du site, échange) restent épinglées en
+          – les deux actions (outils gratuits, échange) restent épinglées en
             bas, visibles sans défiler ;
           – Échap ferme le tiroir, la page derrière ne défile plus. */}
       {mobileOpen && (
@@ -435,14 +435,14 @@ export default function Header() {
               </a>
             </nav>
 
-            {/* Deux températures, toujours visibles : l'analyse (froid), l'échange (chaud). */}
+            {/* Deux températures, toujours visibles : les outils (froid), l'échange (chaud). */}
             <div className="grid shrink-0 grid-cols-1 gap-2 border-t border-dark-gray bg-obsidian p-4 pb-[max(1rem,env(safe-area-inset-bottom))] min-[380px]:grid-cols-2">
               <a
-                href={SCAN_HREF}
+                href={OUTILS_HREF}
                 onClick={() => setMobileOpen(false)}
                 className="inline-flex min-h-12 items-center justify-center rounded-sm bg-accent-secondary px-3 text-center font-mono text-xs font-semibold uppercase tracking-[0.1em] text-obsidian no-underline"
               >
-                {t("analyserSite")}
+                {t("outilsGratuits")}
               </a>
               <a
                 href={CTA_HREF}

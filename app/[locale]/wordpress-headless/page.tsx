@@ -334,8 +334,8 @@ export default async function WordPressHeadlessPillarPage({
                 {isEn ? CTA_ECHANGE.label.en : CTA_ECHANGE.label.fr}
                 <ArrowRight className="h-4 w-4" />
               </a>
-              <Link href="/scan" className={BTN_SECONDARY}>
-                {isEn ? "Analyze your site in 2 minutes" : "Analysez votre site en 2 minutes"}
+              <Link href="/outils" className={BTN_SECONDARY}>
+                {isEn ? "Try the free tools" : "Essayez les outils gratuits"}
               </Link>
               {/* L'offre et le prix du headless se lisent sur la page de la
                   Refonte WordPress (ADR-047), et non plus sur /solutions-web,
@@ -771,7 +771,7 @@ export default async function WordPressHeadlessPillarPage({
 
         <Separator />
 
-        {/* ── 9. CTA FROIDE · ANALYSE DU SITE ────────────────────────────── */}
+        {/* ── 9. CTA FROIDE · OUTILS GRATUITS ────────────────────────────── */}
         <BlueprintSection tone="obsidian" ticks innerClassName="px-6 py-20 md:px-12 md:py-24">
           <Reveal>
             <div className="flex flex-col items-start gap-6 md:max-w-3xl">
@@ -785,12 +785,12 @@ export default async function WordPressHeadlessPillarPage({
               </h2>
               <p className="max-w-2xl font-inter-tight text-base leading-relaxed text-mid-gray md:text-lg">
                 {isEn
-                  ? "Free analysis of your current site: one address, no access required, the result by email. It compares your site with its competitors, flags what is at risk and names the right service; for a redesign, it also says which variant fits, custom or headless WordPress. Free, no commitment."
-                  : "Analyse gratuite de votre site actuel : une adresse, aucun accès demandé, le résultat par e-mail. Elle compare votre site à ses concurrents, relève ce qui est à risque et indique la prestation adaptée ; pour une refonte, elle dit aussi quelle variante convient, WordPress sur mesure ou headless. Gratuit, sans engagement."}
+                  ? "Take stock with the free tools: the tech selector weighs WordPress, headless, no-code or custom against your project, and \"Repair or rebuild?\" gives your site a health score and a verdict. Free, no sign-up."
+                  : "Faites le point avec les outils gratuits : le sélecteur techno met en regard WordPress, headless, no-code ou sur mesure selon votre projet, et « Réparer ou refaire ? » donne à votre site un score de santé et un verdict. Gratuits, sans inscription."}
               </p>
               <div className="flex flex-wrap gap-3">
-                <Link href="/scan" className={BTN_PRIMARY}>
-                  {isEn ? "Analyze your site in 2 minutes" : "Analysez votre site en 2 minutes"}
+                <Link href="/outils" className={BTN_PRIMARY}>
+                  {isEn ? "Try the free tools" : "Essayez les outils gratuits"}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link href="/contact" className={BTN_SECONDARY}>

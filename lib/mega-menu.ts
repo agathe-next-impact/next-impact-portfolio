@@ -28,8 +28,8 @@ import {
 // technique (Évoluer) ou la situation en sous-titre, le prix en bas, le statut
 // (gratuit, recommandé) en pastille. Trois cases
 // au plus par panneau :
-//   – « Je veux pouvoir décider »            : l'analyse du site (gratuite,
-//                                              mise en avant), puis Audit.
+//   – « Je veux pouvoir décider »            : les outils gratuits (mis en
+//                                              avant), puis Audit.
 //                                              Arbitrage est retiré du menu
 //                                              (2026-09-28).
 //   – « Studio digital » (clé `refaire`)     : depuis l'ADR-047, les deux
@@ -45,8 +45,7 @@ import {
 //
 // L'entrée de nav ouvre le panneau au survol et au focus, et mène à la page
 // mère au clic ; la bannière du panneau (le besoin + « Voir la page … »), en
-// bas du panneau depuis le 2026-11-21, y mène aussi (ADR-022, points 14 et 16). Dans les trois moments, Sentinelle n'est pas une
-// case : elle est incluse dans le suivi. Le panneau « Agents de veille IA »
+// bas du panneau depuis le 2026-11-21, y mène aussi (ADR-022, points 14 et 16). Le panneau « Agents de veille IA »
 // a été retiré le 2026-10-14 (ADR-043).
 //
 // Les clés techniques (`decider`, `refaire`, `tenir`) ne changent pas. Aucun
@@ -61,7 +60,7 @@ export interface MegaItem {
   href: string;
   external?: boolean;
   /**
-   * Route hors de app/[locale]/ (ex. /scan) : balise <a> dans le même onglet,
+   * Route hors de app/[locale]/ : balise <a> dans le même onglet,
    * pas le Link i18n, qui la préfixerait en /en/… .
    */
   horsLocale?: boolean;
@@ -150,16 +149,16 @@ function section(key: BesoinKey, avant: MegaItem[] = []): MegaSection {
   };
 }
 
-// L'analyse du site, première case du panneau « Audit » (demande d'Agathe du
-// 2026-09-28) : le CTA froid, gratuit, avant l'échange et l'audit payant.
-const SCAN_ITEM: MegaItem = {
-  label: { fr: "Analyse du site", en: "Site analysis" },
+// Les outils gratuits, première case du panneau « Audit » : le CTA froid,
+// gratuit, avant l'échange et l'audit payant. Ils remplacent l'analyse du site
+// (/scan), retirée le 2026-12-15.
+const OUTILS_ITEM: MegaItem = {
+  label: { fr: "Outils gratuits", en: "Free tools" },
   desc: {
-    fr: "Votre site comparé à vos concurrents, en deux minutes. Résultat par mail.",
-    en: "Your site compared with your competitors, in two minutes. Results by email.",
+    fr: "Situez votre site et votre projet avant d'en parler. Sans inscription.",
+    en: "Size up your site and your project before we talk. No sign-up.",
   },
-  href: "/scan",
-  horsLocale: true,
+  href: "/outils",
   badge: { fr: "Gratuit", en: "Free" },
   tag: { fr: "Gratuit", en: "Free" },
   featured: true,
@@ -226,7 +225,7 @@ function studio(): MegaSection {
 }
 
 export const MEGA_SECTIONS: Record<string, MegaSection> = {
-  decider: section("decider", [SCAN_ITEM]),
+  decider: section("decider", [OUTILS_ITEM]),
   refaire: studio(),
   tenir: section("tenir"),
   accompagnement: accompagnement(),

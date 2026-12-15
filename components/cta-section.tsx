@@ -129,7 +129,7 @@ function CTACard({
 }
 
 /* ─────────────────────────────────────────────
-   1. CTA Lead Magnet — AI Audit
+   1. CTA Lead Magnet — outils gratuits
    ───────────────────────────────────────────── */
 function CTALeadMagnet() {
   const t = useTranslations("ctaSection.audit");
@@ -145,7 +145,7 @@ function CTALeadMagnet() {
           {t("subtitleEnd")}
         </>
       }
-      ctaHref="/scan"
+      ctaHref="/outils"
       ctaLabel={t("ctaLabel")}
       footer={t("footer")}
     />
@@ -325,7 +325,7 @@ const CARD_COMPONENTS: Record<CardId, React.FC> = {
 };
 
 const CARD_PAGES: Record<CardId, string[]> = {
-  audit: ["/audit-site-web", "/documentation/wordpress-headless"],
+  audit: ["/documentation/wordpress-headless"],
   conversion: ["/contact"],
 };
 
@@ -340,7 +340,6 @@ const TOOL_CARDS: CardId[] = ["audit", "conversion"];
 
 const TOOL_PAGE_PREFIXES = [
   "/outils",
-  "/audit-site-web",
   "/tarifs",
   "/documentation/wordpress-headless",
 ];

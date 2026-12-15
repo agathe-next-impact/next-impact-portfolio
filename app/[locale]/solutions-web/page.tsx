@@ -17,7 +17,8 @@ import {
   REFONTE_DELAI,
   REFONTE_PRIX,
   REFONTE_WP,
-  SCAN_HREF,
+  OUTILS_HREF,
+  OUTILS_LABEL,
 } from "@/lib/prestations-web"
 import { MAINTENANCE_2026_11_LABEL, MAINTENANCE_PATH } from "@/lib/maintenance-offer"
 import type { Locale } from "@/i18n/routing"
@@ -177,12 +178,12 @@ export default async function ServicesPage({
 
       <Separator />
 
-      {/* Bloc 4 : appel final. L'échange gratuit pour qui hésite ; l'analyse du
-          site reste proposée à qui en a déjà un (deux températures). */}
+      {/* Bloc 4 : appel final. L'échange gratuit pour qui hésite ; les outils
+          gratuits pour qui veut d'abord se situer (deux températures). */}
       <AppelFinal
         titre="Vous hésitez entre les deux ?"
         primary={{ label: "Échange gratuit de 15 minutes", href: RDV_HREF, external: true }}
-        secondary={{ label: "Analyser mon site", href: SCAN_HREF, plain: true }}
+        secondary={{ label: OUTILS_LABEL, href: OUTILS_HREF, plain: true }}
       />
     </main>
   )

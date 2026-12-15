@@ -31,20 +31,15 @@ export const config = {
   // Match all paths except API, Next internals, static files,
   // and SEO route handlers (sitemap, robots, llms, manifest).
   //
-  // `espace-direction` : espace client de l'offre expert technique externalisé
-  // (app/(cto)/), non localisé lui aussi. Même motif que ci-dessous.
-  //
-  // `scan|admin|espace` : routes du produit Sentinelle (app/(sentinelle)/),
-  // volontairement non localisées. Sans cette exclusion, next-intl réécrit
-  // /scan en /fr/scan (localePrefix "as-needed") — route inexistante → 404.
-  // Voir docs/sentinelle/plan-mise-en-oeuvre.md §2 (E1).
-  //
-  // La négation `espace` est un préfixe : elle attrape aussi /espace-client,
-  // page vitrine localisée (app/[locale]/espace-client). Sans l'entrée
-  // explicite ci-dessous, /espace-client n'était pas réécrite en /fr/… et
-  // répondait 404 en production (constaté le 2026-09-28).
+  // Routes non localisées, servies hors de `app/[locale]/` : sans cette
+  // exclusion, next-intl réécrirait /admin-cto en /fr/admin-cto (localePrefix
+  // "as-needed") — route inexistante → 404.
+  //   · `admin-cto`, `espace-direction` : l'espace client de l'offre expert
+  //     technique externalisé (app/(cto)/).
+  // Les entrées sont des préfixes : ne pas en raccourcir une (`espace` seul
+  // attrapait aussi /espace-client, page vitrine localisée, constaté en 404 le
+  // 2026-09-28).
   matcher: [
-    "/((?!api|_next|_vercel|scan|admin|espace|espace-direction|sitemap.xml|robots.txt|llms.txt|manifest.webmanifest|favicon.ico|.*\\..*).*)",
-    "/espace-client",
+    "/((?!api|_next|_vercel|admin-cto|espace-direction|sitemap.xml|robots.txt|llms.txt|manifest.webmanifest|favicon.ico|.*\\..*).*)",
   ],
 };

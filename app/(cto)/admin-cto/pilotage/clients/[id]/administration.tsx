@@ -5,7 +5,6 @@ import {
   ajouterPersonne,
   ajouterSite,
   enregistrerSite,
-  lancerScan,
   majCoordonnees,
   majServices,
   retirerSite,
@@ -13,8 +12,7 @@ import {
 import { ChampsSite } from "../../champs-site";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// L'administration d'un client depuis l'admin : coordonnées, services, sites,
-// lancement du scan Sentinelle.
+// L'administration d'un client depuis l'admin : coordonnées, services, sites.
 //
 // Un client piloté par Notion (fiche Notion) s'y affiche en lecture seule : le
 // modifier ici serait écrasé à la prochaine synchro. Un client créé depuis
@@ -23,20 +21,6 @@ import { ChampsSite } from "../../champs-site";
 // ─────────────────────────────────────────────────────────────────────────────
 
 const etiquette = "font-mono text-[10px] uppercase tracking-[0.1em] text-mid-gray";
-
-/** Relance l'analyse Sentinelle de CE site seulement. Réservé aux sites que Sentinelle surveille. */
-function ScanDuSite({ clientId, site }: { clientId: string; site: { url: string; watch: boolean; sansSuivi: boolean } }) {
-  if (!site.watch || site.sansSuivi) return null;
-  return (
-    <form action={lancerScan}>
-      <input type="hidden" name="clientId" value={clientId} />
-      <input type="hidden" name="siteUrl" value={site.url} />
-      <BoutonEnvoi className={buttonClass.quiet} enCours="Lancement…">
-        Scanner ce site
-      </BoutonEnvoi>
-    </form>
-  );
-}
 
 function NoteNotion() {
   return (
@@ -62,7 +46,6 @@ export async function Administration({ clientId }: { clientId: string }) {
         <h2 className="font-sans text-xl font-light text-foreground">Administration de l&rsquo;espace</h2>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Tag tone={local ? "fait" : "neutre"}>{local ? "Créé depuis l'admin" : "Piloté par Notion"}</Tag>
-          {reglage.sentinelleClientId ? <Tag>Sentinelle reliée</Tag> : <Tag tone="attention">Sentinelle non reliée</Tag>}
         </div>
       </header>
 
@@ -107,29 +90,6 @@ export async function Administration({ clientId }: { clientId: string }) {
       </section>
 
       <Sites reglage={reglage} />
-
-      <section>
-        <Label>Sentinelle</Label>
-        <Panel className="mt-3 flex flex-wrap items-center justify-between gap-4 p-5">
-          <p className="max-w-prose font-inter-tight text-sm text-mid-gray">
-            Crée ou aligne le client chez Sentinelle et relance l&rsquo;analyse de tous ses sites (ou d&rsquo;un seul, avec
-            « Scanner ce site » dans la liste ci-dessus).{" "}
-            {local
-              ? "Site principal : le premier site « Veille technique » ; contact : la première personne dont l'accès est ouvert."
-              : "Site principal et contact : ceux de sa fiche Notion (Site surveillé, Contact veille)."}{" "}
-            Les composants détectés arrivent en quelques minutes. Désactiver le service ou clore le client désactive aussi
-            sa veille chez Sentinelle.
-          </p>
-          <form action={lancerScan}>
-            <input type="hidden" name="clientId" value={reglage.id} />
-            <BoutonEnvoi className={buttonClass.primary} enCours="Lancement…">
-              {reglage.sites.filter((site) => site.watch && !site.sansSuivi).length > 1
-                ? "Scanner tous les sites"
-                : "Lancer le scan Sentinelle"}
-            </BoutonEnvoi>
-          </form>
-        </Panel>
-      </section>
 
       {local ? <AjoutPersonne clientId={reglage.id} /> : null}
     </section>
@@ -203,7 +163,6 @@ function Sites({ reglage }: { reglage: ReglageClient }) {
                 </div>
               </form>
               <div className="mt-2 flex flex-wrap gap-3">
-                <ScanDuSite clientId={reglage.id} site={site} />
                 <form action={retirerSite}>
                   <input type="hidden" name="clientId" value={reglage.id} />
                   <input type="hidden" name="siteId" value={site.id} />
@@ -222,10 +181,8 @@ function Sites({ reglage }: { reglage: ReglageClient }) {
               <div className="flex flex-wrap gap-2">
                 <Tag>{site.origine === "notion" ? "Base Notion Sites" : "Admin"}</Tag>
                 {site.wpUmbrellaProjectId ? <Tag>WP Umbrella {site.wpUmbrellaProjectId}</Tag> : <Tag tone="attention">Sans supervision</Tag>}
-                {site.watch ? <Tag tone="fait">Veille</Tag> : null}
                 {site.suiviFormule ? <Tag>Suivi {site.suiviFormule}</Tag> : null}
                 {site.sansSuivi ? <Tag>Sans suivi</Tag> : null}
-                <ScanDuSite clientId={reglage.id} site={site} />
               </div>
             </div>
           ),

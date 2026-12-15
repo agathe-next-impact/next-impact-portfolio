@@ -66,7 +66,7 @@ const FR: HomeContent = {
       `Votre stratégie est stable et le site a vieilli : la ${REFONTE_WP.nom}, ${minuscule(REFONTE_PRIX)}, en ${REFONTE_DELAI}. Vos contenus restent, votre équipe publie toujours dans WordPress ; le design, la vitesse et la base technique sont refaits.`,
       `La refonte se fait en ${SUR_MESURE.nom.toLowerCase()} (${minuscule(formulePrix(SUR_MESURE))}) ou en ${HEADLESS.nom.toLowerCase()} (${minuscule(formulePrix(HEADLESS))}) : deux formules à égalité, votre situation tranche.`,
       "Prix et délai écrits avant de commencer, vitesse mesurée, une interlocutrice unique du devis à la mise en ligne.",
-      "Pour commencer : un échange gratuit de 15 minutes, ou l'analyse gratuite de votre site, une adresse, un rapport, aucun accès demandé.",
+      "Pour commencer : un échange gratuit de 15 minutes, ou les outils gratuits, sans inscription.",
     ],
   },
   faq: {
@@ -99,7 +99,7 @@ const FR: HomeContent = {
       {
         question: "Par où commencer ?",
         answer:
-          "Par l'échange gratuit de 15 minutes : il pose votre situation et dit laquelle des deux prestations y répond. Si vous avez déjà un site, son analyse est gratuite aussi : une adresse, un rapport, aucun accès demandé.",
+          "Par l'échange gratuit de 15 minutes : il pose votre situation et dit laquelle des deux prestations y répond. Pour situer votre site avant d'en parler, les outils sont gratuits aussi, sans inscription.",
       },
     ],
   },
