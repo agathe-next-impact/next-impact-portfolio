@@ -35,6 +35,9 @@ const BTN_PRIMARY =
 const BTN_SECONDARY =
   "inline-flex min-h-11 items-center gap-2 border border-dark-gray px-5 py-2.5 font-mono text-sm font-semibold uppercase tracking-[0.08em] text-foreground no-underline transition-colors hover:bg-jet";
 
+// Sous `md` (768 px) : la version 9/16 de la vidéo du héros.
+const MOBILE_QUERY = "(max-width: 767px)";
+
 const LOGOS = [
   { src: "/img/logo-sowee_1.webp", alt: "Sowee" },
   { src: "/img/logo-geofit.webp", alt: "Geofit" },
@@ -76,27 +79,39 @@ export default function Hero() {
     };
     apply();
     media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
+    // `<source media>` n'est évalué qu'au chargement : si l'écran passe
+    // d'un côté à l'autre de 768 px (rotation, redimensionnement), on
+    // recharge pour prendre l'autre version.
+    const mobile = window.matchMedia(MOBILE_QUERY);
+    const swap = () => {
+      video.load();
+      apply();
+    };
+    mobile.addEventListener("change", swap);
+    return () => {
+      media.removeEventListener("change", apply);
+      mobile.removeEventListener("change", swap);
+    };
   }, []);
 
   return (
     <>
-      {/* Vidéo de présentation 16/9 en tête du héros (demande d'Agathe du
-          2026-12-16), à la place de la vidéo 4/5 de la colonne droite. Elle
-          occupe la hauteur du bas de l'en-tête collant (h-16, filet compris = 64 px)
-          à la ligne de flottaison : hauteur = 100svh − 64px, largeur =
-          hauteur × 16/9, plafonnée à la largeur de l'écran (la hauteur suit
-          alors le ratio). Jamais rognée : le cadre a le ratio de la vidéo.
+      {/* Vidéo de présentation en tête du héros (demande d'Agathe du
+          2026-12-16), contenue entre le bas de l'en-tête collant (h-16, filet
+          compris = 64 px) et la ligne de flottaison : hauteur = 100svh − 64px,
+          largeur = hauteur × ratio, plafonnée à la largeur de l'écran (la
+          hauteur suit alors le ratio). Jamais rognée : le cadre a le ratio de
+          la vidéo. Sous 768 px, version mobile 9/16 ; au-delà, version 16/9.
+          Le navigateur ne télécharge que la source retenue (`<source media>`).
           Muette, en boucle, sans poster ; mise en pause si l'utilisateur
           réduit les animations. */}
       <section
         aria-label={isEn ? "Presentation video" : "Vidéo de présentation"}
         className="flex justify-center bg-obsidian"
       >
-        <div className="aspect-video w-[min(100%,calc((100svh-64px)*16/9))]">
+        <div className="aspect-[9/16] w-[min(100%,calc((100svh-64px)*9/16))] md:aspect-video md:w-[min(100%,calc((100svh-64px)*16/9))]">
           <video
             ref={videoRef}
-            src="/video/next-impact-promo-plein-ecran-16x9-legere.mp4"
             aria-label={
               isEn
                 ? "Next Impact Digital presentation video"
@@ -108,7 +123,17 @@ export default function Hero() {
             playsInline
             preload="auto"
             className="block h-full w-full object-contain"
-          />
+          >
+            <source
+              src="/video/next-impact-promo-mobile-9x16-legere.mp4"
+              media={MOBILE_QUERY}
+              type="video/mp4"
+            />
+            <source
+              src="/video/next-impact-promo-plein-ecran-16x9-light-1920x1080.mp4"
+              type="video/mp4"
+            />
+          </video>
         </div>
       </section>
       <BlueprintSection
