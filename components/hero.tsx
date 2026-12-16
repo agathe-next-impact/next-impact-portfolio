@@ -24,7 +24,7 @@ import { Marquee } from "@/components/visuals/marquee";
 // les deux prix suivent, sans phrase d'accroche (retirée de tous les héros à la
 // demande d'Agathe, 2026-11-22). Deux boutons : le renvoi vers les deux cartes,
 // juste sous la bande de preuve, puis l'échange gratuit (chaud). La preuve chiffrée vient dessous (ProofStrip) ; ici, la vidéo
-// de présentation (à la place de la photo depuis le 2026-12-15) et les logos clients.
+// de présentation 16/9 en tête, pleine hauteur sous l'en-tête (2026-12-16), et les logos clients.
 //
 // Titre, sous-titre et prix : `hero` de lib/home-content.ts, qui lit
 // noms et prix dans lib/prestations-web.ts.
@@ -45,7 +45,10 @@ const LOGOS = [
   { src: "/img/logo-infralliance.webp", alt: "Infralliance" },
   { src: "/img/logo-hermitage.webp", alt: "Tiers Lieu L'Hermitage" },
   { src: "/img/logo-wagner-hamisky_3.webp", alt: "Wagner Hamisky" },
-  { src: "/img/logo-salondelacarrosserie.webp", alt: "Salon des professionnels de la carrosserie" },
+  {
+    src: "/img/logo-salondelacarrosserie.webp",
+    alt: "Salon des professionnels de la carrosserie",
+  },
   { src: "/img/logo-next-event.webp", alt: "Next Event" },
   { src: "/img/logo-mediatico.webp", alt: "Mediatico" },
   { src: "/img/logo-erp-services.webp", alt: "ERP Services" },
@@ -77,110 +80,123 @@ export default function Hero() {
   }, []);
 
   return (
-    <BlueprintSection
-      tone="obsidian"
-      ticks
-      backdrop={<AuroraGlow intensity="subtle" />}
-      innerClassName="px-6 py-16 lg:px-10 lg:py-24"
-    >
-      <div className="grid gap-12 lg:grid-cols-[1.45fr_1fr] lg:items-center">
-        {/* Les deux points de départ, les deux prix, deux boutons */}
-        <Reveal className="flex flex-col gap-6">
-          <div className="flex items-center gap-2 font-mono text-2xs uppercase tracking-[0.14em] text-accent-secondary">
-            <span>№ 01</span>
-            <span className="h-px w-6 bg-accent-secondary/50" />
-            <span className="text-mid-gray">{hero.kicker}</span>
-          </div>
-          {/* Le h1 dit ce qui se fait ici : « Un site vitrine qui évolue avec vous ». */}
-          <h1 className="text-5xl font-extralight leading-[1.02] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
-            <BesoinTitle phrase={hero.titre} accent={hero.titreAccent} />
-          </h1>
-          {/* Sous-titre remis à la demande d'Agathe (2026-11-22) : les deux
+    <>
+      {/* Vidéo de présentation 16/9 en tête du héros (demande d'Agathe du
+          2026-12-16), à la place de la vidéo 4/5 de la colonne droite. Elle
+          occupe la hauteur du bas de l'en-tête collant (h-16, filet compris = 64 px)
+          à la ligne de flottaison : hauteur = 100svh − 64px, largeur =
+          hauteur × 16/9, plafonnée à la largeur de l'écran (la hauteur suit
+          alors le ratio). Jamais rognée : le cadre a le ratio de la vidéo.
+          Muette, en boucle, sans poster ; mise en pause si l'utilisateur
+          réduit les animations. */}
+      <section
+        aria-label={isEn ? "Presentation video" : "Vidéo de présentation"}
+        className="flex justify-center bg-obsidian"
+      >
+        <div className="aspect-video w-[min(100%,calc((100svh-64px)*16/9))]">
+          <video
+            ref={videoRef}
+            src="/video/next-impact-promo-plein-ecran-16x9-legere.mp4"
+            aria-label={
+              isEn
+                ? "Next Impact Digital presentation video"
+                : "Vidéo de présentation de Next Impact Digital"
+            }
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            className="block h-full w-full object-contain"
+          />
+        </div>
+      </section>
+      <BlueprintSection
+        tone="obsidian"
+        ticks
+        backdrop={<AuroraGlow intensity="subtle" />}
+        innerClassName="px-6 py-16 lg:px-10 lg:py-24"
+      >
+        <div className="max-w-4xl">
+          {/* Les deux points de départ, les deux prix, deux boutons */}
+          <Reveal className="flex flex-col gap-6">
+            <div className="flex items-center gap-2 font-mono text-2xs uppercase tracking-[0.14em] text-accent-secondary">
+              <span>№ 01</span>
+              <span className="h-px w-6 bg-accent-secondary/50" />
+              <span className="text-mid-gray">{hero.kicker}</span>
+              <span className="ml-3 flex items-center gap-1.5 border border-dark-gray bg-jet px-3 py-1">
+                <span className="status-dot" />
+                <span className="text-foreground">{t("available")}</span>
+              </span>
+            </div>
+            {/* Le h1 dit ce qui se fait ici : « Un site vitrine qui évolue avec vous ». */}
+            <h1 className="text-5xl font-extralight leading-[1.02] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
+              <BesoinTitle phrase={hero.titre} accent={hero.titreAccent} />
+            </h1>
+            {/* Sous-titre remis à la demande d'Agathe (2026-11-22) : les deux
               points de départ, « Création & Refonte ». */}
-          <p className="text-xl font-light leading-snug tracking-tight text-foreground md:text-2xl">
-            {hero.sousTitre}
-          </p>
-          {/* Les deux prix, écrits dès le héros. */}
-          <ul className="flex flex-col gap-1.5 font-mono text-xs uppercase tracking-[0.08em] text-foreground sm:flex-row sm:flex-wrap sm:gap-x-6">
-            {hero.prix.map((item) => (
-              <li key={item} className="flex items-center gap-2">
-                <span aria-hidden className="h-1 w-1 rounded-full bg-accent-secondary" />
-                {item}
-              </li>
-            ))}
-          </ul>
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Ordre inversé à la demande d'Agathe (2026-11-21). Premier bouton,
+            <p className="text-xl font-light leading-snug tracking-tight text-foreground md:text-2xl">
+              {hero.sousTitre}
+            </p>
+            {/* Les deux prix, écrits dès le héros. */}
+            <ul className="flex flex-col gap-1.5 font-mono text-xs uppercase tracking-[0.08em] text-foreground sm:flex-row sm:flex-wrap sm:gap-x-6">
+              {hero.prix.map((item) => (
+                <li key={item} className="flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="h-1 w-1 rounded-full bg-accent-secondary"
+                  />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Ordre inversé à la demande d'Agathe (2026-11-21). Premier bouton,
                 plein : les deux cartes, juste sous la bande de preuve. */}
-            <a href="#prestations" className={BTN_PRIMARY}>
-              Voir les deux prestations
-              <ArrowRight size={14} />
-            </a>
-            {/* Second bouton, en filet : l'échange gratuit de 15 minutes, sur
+              <a href="#prestations" className={BTN_PRIMARY}>
+                Voir les deux prestations
+                <ArrowRight size={14} />
+              </a>
+              {/* Second bouton, en filet : l'échange gratuit de 15 minutes, sur
                 Calendly (ADR-023), lien externe, nouvel onglet. */}
-            <a href={CTA_ECHANGE.href} target="_blank" rel="noopener noreferrer" className={BTN_SECONDARY}>
-              {CTA_ECHANGE.label.fr}
-            </a>
-          </div>
-        </Reveal>
+              <a
+                href={CTA_ECHANGE.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={BTN_SECONDARY}
+              >
+                {CTA_ECHANGE.label.fr}
+              </a>
+            </div>
+          </Reveal>
+        </div>
 
-        {/* Vidéo de présentation (demande d'Agathe du 2026-12-15), à la place
-            de la photo, dans le même cadre 4/5 (la vidéo fait 1080 × 1350).
-            Muette, en boucle, `preload="metadata"` : elle ne charge que l'en-tête
-            avant de démarrer et n'entre pas dans le calcul du LCP (pas de
-            poster). Mise en pause si l'utilisateur réduit les animations. */}
-        <Reveal delay={0.12} className="relative mx-auto w-full max-w-[420px]">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-dark-gray bg-obsidian">
-            <video
-              ref={videoRef}
-              src="/video/next-impact-promohome.mp4"
-              aria-label={
-                isEn
-                  ? "Next Impact Digital presentation video"
-                  : "Vidéo de présentation de Next Impact Digital"
-              }
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              className="absolute inset-0 h-full w-full object-cover object-center"
-            />
-          </div>
-          <div className="absolute -top-3 right-0 flex items-center gap-1.5 border border-dark-gray bg-jet px-3 py-1">
-            <span className="status-dot" />
-            <span className="font-mono text-2xs uppercase tracking-[0.1em] text-foreground">
-              {t("available")}
-            </span>
-          </div>
-        </Reveal>
-      </div>
-
-      {/* Logos clients : preuve sociale discrète */}
-      {/* `gap-10` : marge agrandie entre le surtitre et les logos (demande
+        {/* Logos clients : preuve sociale discrète */}
+        {/* `gap-10` : marge agrandie entre le surtitre et les logos (demande
           d'Agathe du 2026-11-21, 16 → 40 px). */}
-      <div className="mt-14 flex flex-col gap-10 border-t border-dark-gray pt-6">
-        <span className="font-mono text-2xs uppercase tracking-[0.12em] text-mid-gray">
-          {isEn ? "Trusted by" : "Ils m'ont fait confiance"}
-        </span>
-        {/* Uniquement des assets détourés (fond transparent vérifié). */}
-        <Marquee gap={80} duration={90}>
-          {LOGOS.map((logo) => (
-            <Image
-              key={logo.src}
-              src={logo.src}
-              alt={logo.alt}
-              width={160}
-              height={40}
-              // Monochromes au repos (demande d'Agathe du 2026-11-21) : noirs
-              // sur fond clair (`brightness-0`), blancs sur fond sombre
-              // (`dark:invert`). La couleur d'origine revient au survol, en
-              // ease-in.
-              className="h-10 w-auto max-w-none shrink-0 opacity-90 brightness-0 transition-[filter,opacity] duration-300 ease-in hover:opacity-100 hover:brightness-100 dark:invert dark:hover:invert-0"
-            />
-          ))}
-        </Marquee>
-      </div>
-    </BlueprintSection>
+        <div className="mt-14 flex flex-col gap-10 border-t border-dark-gray pt-6">
+          <span className="font-mono text-2xs uppercase tracking-[0.12em] text-mid-gray">
+            {isEn ? "Trusted by" : "Ils m'ont fait confiance"}
+          </span>
+          {/* Uniquement des assets détourés (fond transparent vérifié). */}
+          <Marquee gap={80} duration={90}>
+            {LOGOS.map((logo) => (
+              <Image
+                key={logo.src}
+                src={logo.src}
+                alt={logo.alt}
+                width={160}
+                height={40}
+                // Monochromes au repos (demande d'Agathe du 2026-11-21) : noirs
+                // sur fond clair (`brightness-0`), blancs sur fond sombre
+                // (`dark:invert`). La couleur d'origine revient au survol, en
+                // ease-in.
+                className="h-10 w-auto max-w-none shrink-0 opacity-90 brightness-0 transition-[filter,opacity] duration-300 ease-in hover:opacity-100 hover:brightness-100 dark:invert dark:hover:invert-0"
+              />
+            ))}
+          </Marquee>
+        </div>
+      </BlueprintSection>
+    </>
   );
 }
